@@ -9,17 +9,37 @@
 - Mahalle önizlemesi yapıldı (`onizleme/index.html`): Fırın ve Meydan çalışıyor, tur bitince süs geliyor, "üst üste gün" sayılıyor.
 - İlk çarpım tablosu denemesi `ornek/carpim.html` içinde.
 
-## Sıradaki: Code, 1. aşama (İskelet)
+## 22 Aralık 2026: 1. aşama (İskelet)
 
-`TASARIM.md` bölüm 11'deki 1. aşama:
-
-- [ ] Proje yapısı, PWA (manifest ve service worker), internetsiz çalışma
-- [ ] Soru motoru (`js/motor/`), testleriyle birlikte
-- [ ] Mahalle ana ekranı (`assets/img/` resimleriyle)
-- [ ] Fırın 1-4. seviyeler
+- [x] Proje yapısı, PWA (manifest ve service worker), internetsiz çalışma
+- [x] Soru motoru (`js/motor/`), testleriyle birlikte
+- [x] Mahalle ana ekranı. Fırın açık, diğer dükkânlar ve Meydan "Yakında".
+- [x] Fırın 1-4. seviyeler: Gör, Birlikte yap, Kendin yap ve çarpım tablosu
+- [ ] Çarpma sınırlarının MEB sayfasından doğrulanması
 - [ ] Netlify'a ilk yayın
+
+Kabul şartları:
+
+- Her seviye için 10.000 soru ve 144 saat okunuşu `npm test` ile denendi.
+- 360, 820 ve 1920 px'te bütün ekranlar `npm run ekran` ile denendi: yatay kaydırma yok, dokunma alanı en az 48 px, yazı en az 18 px.
+- Bağlantı kesikken açılış ve soru ekranı Chromium'da denendi. Gerçek telefonda uçak modu, yayından sonra denenecek.
+
+Bu aşamada verilen kararlar:
+
+- 1-4. seviyelerde çarpanlar 2-10 arasıdır. 1 ve 0 ile çarpma 5. seviyeye kaldı.
+- Yanlış, kırmızı yerine turuncu zeminde "tekrar" okuyla gösterilir. Önizlemedeki kırmızı kullanılmadı.
+- İpucuyla doğru cevap, "üst üste 3" sayısını başa döndürür.
+- Tur sonuna yakın yanlışlarda araya dolgu sorusu girer. Bir turda en çok yaklaşık 15 ek soru olur; kalanı sonraki turda sık gelir.
+- Yeni sürüm yalnızca mahalle ekranındayken devreye girer.
+- Yazı tipi Baloo 2, projenin içinde.
+- Süsler, "üst üste gün" ve Meydan 5. aşamada yapılacak.
+
+## Sıradaki: 2. aşama (Saat kulesi), onay bekliyor
+
+Okunuş tablosu `js/konular/saat.js` içinde hazır ve testli.
 
 ## Açık kararlar
 
 - Uygulamanın adı ("Hesap Mahallesi" çalışma adı).
 - Kedinin adı. Çocuklara seçtirilebilir.
+- Gece teması (`TASARIM.md` bölüm 3) hiçbir aşamaya yazılmamış. Öneri: 5. aşama.

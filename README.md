@@ -7,3 +7,17 @@
 - Code'a ilk mesaj: `BASLAT.md`
 - Görseller: `assets/img/` (Tripo'da üretilmiş, kil maket tarzı)
 - Çalışan önizleme: `onizleme/index.html`
+
+## Geliştirme
+
+Derleme adımı ve bağımlılık yok. Bir dosya sunucusu yeter:
+
+```bash
+python3 -m http.server 8000
+```
+
+- `npm test`: soru motoru, 144 saat okunuşu ve önbellek testleri (Node 22).
+- `npm run surum`: uygulama dosyası değişince `sw.js` sürümünü yeniler. Unutulursa test uyarır.
+- `npm run ekran`: telefon, tablet ve tahta boyunda tarayıcı denetimi ve ekran görüntüleri (Playwright gerekir).
+
+Yazı tipi: Baloo 2, SIL Open Font License (`assets/font/LICENSE.txt`).

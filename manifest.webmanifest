@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Hesap Mahallesi",
+  "short_name": "Hesap",
+  "description": "3. sınıf çocukları için ücretsiz, internetsiz çalışan matematik mahallesi.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffd02e",
+  "theme_color": "#ffd02e",
+  "categories": ["education", "kids"],
+  "icons": [
+    { "src": "assets/ikon/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/ikon/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/ikon/maske-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -24,7 +24,7 @@ Kabul şartları:
 - 360, 820 ve 1920 px'te bütün ekranlar `npm run ekran` ile denendi: yatay kaydırma yok, dokunma alanı en az 48 px, yazı en az 18 px.
 - Bağlantı kesikken açılış ve soru ekranı Chromium'da denendi. Gerçek telefonda uçak modu, yayından sonra denenecek.
 
-MEB doğrulaması (22 Aralık 2026, 3. sınıf 3. tema sayfası): çarpım tablosu 10 dâhil 10'a kadar; iki basamaklı × bir ve iki basamaklı; en çok üç basamaklı × bir basamaklı; 10 ve 100 ile kısa yol. Toplamlar 1000'den küçük, iki ya da üç sayıyla. İki basamaklı ÷ bir basamaklı, kalanlı ve kalansız; sonu 0 olanları 10'a bölme. `TASARIM.md` bölüm 4 ile uyuşuyor. Saat sayfası analog ve dijital okuma-yazmayı, saat-dakika-saniyeyi içeriyor; ayrıntısı 2. aşamada okunacak.
+MEB doğrulaması (22 Aralık 2026, 3. sınıf 3. tema sayfası): çarpım tablosu 10 dâhil 10'a kadar; iki basamaklı × bir ve iki basamaklı; en çok üç basamaklı × bir basamaklı; 10 ve 100 ile kısa yol. Toplamlar 1000'den küçük, iki ya da üç sayıyla. İki basamaklı ÷ bir basamaklı, kalanlı ve kalansız; sonu 0 olanları 10'a bölme. `TASARIM.md` bölüm 4 ile uyuşuyor. Saat sayfası için 2. aşamaya bak.
 
 Bu aşamada verilen kararlar:
 
@@ -36,9 +36,28 @@ Bu aşamada verilen kararlar:
 - Yazı tipi Baloo 2, projenin içinde.
 - Süsler, "üst üste gün" ve Meydan 5. aşamada yapılacak.
 
-## Sıradaki: 2. aşama (Saat kulesi), onay bekliyor
+## 22 Aralık 2026: 2. aşama (Saat kulesi)
 
-Okunuş tablosu `js/konular/saat.js` içinde hazır ve testli.
+- [x] 1-6. seviyeler: tam saat, buçuk, çeyrek geçiyor, çeyrek var, 5'er dakikalar, 24 saatlik gösterim
+- [x] Akrep ve yelkovanı parmakla çevirme. Yelkovan dönünce akrep de yürür. Parmakla zorlananlar için + ve − düğmeleri var.
+- [x] "Saatle oyna": serbest saat, okunuşu ve dijital yazılışı anında gösterir
+- [x] Ekranlar ortaklaştırıldı. Yeni dükkân `js/ekran/yerler.js` dosyasına bir satırla eklenir.
+
+Kabul şartları: 6 seviyenin her biri için 10.000 soru ve 144 okunuş `npm test` ile, bütün ekranlar 360, 820 ve 1920 px'te `npm run ekran` ile denendi. Kollar bu denetimde sürüklenerek çevrildi. Gerçek telefonda parmakla deneme yayını bekliyor.
+
+MEB doğrulaması (3. sınıf ölçme teması sayfası, MAT.3.1.12 ve 13): analog ve dijital saati okuma ve yazma, dijital saati analog saatte gösterme, öğleden önce ve öğleden sonra. `TASARIM.md` ile uyuşuyor.
+
+Bu aşamada verilen kararlar:
+
+- Soru türleri: 1-5. seviyede kadranı okuma (dört şık) ve saati kurma; 6. seviyede 24 saatlik yazma ve okuma.
+- Yanlış şıklar sık yapılan yanlışlardan seçilir (akrep-yelkovan karıştırma, önceki saat, geçiyor-var). Açıklama buna göre değişir.
+- 5. seviyede "öğrenildi" dakikaya göre sayılır (8 bilgi), saat her seferinde değişir.
+- 6. seviyede 00 ve 12 ile başlayan saatler anlatılır ama sorulmaz. Gece yarısından sonraki saatler (01-06) da sorulmaz.
+- 12.30 soruda "yarım" diye geçer. "On iki buçuk" anlatımda doğru diye gösterilir, yanlış şık olarak hiç çıkmaz.
+
+## Sıradaki: 3. aşama (Manav ve Bakkal), onay bekliyor
+
+Alt alta işlem ekranı.
 
 ## Açık kararlar
 

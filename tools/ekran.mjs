@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dijital, okunus, okunus24, dijital24 } from '../js/konular/saat.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const KOK = fileURLToPath(new URL('../', import.meta.url));
@@ -32,6 +33,7 @@ const hatalar = [];
 async function sayfaAc(secenek) {
   const baglam = await tarayici.newContext({ deviceScaleFactor: 2, reducedMotion: 'reduce', locale: 'tr-TR', ...secenek });
   const s = await baglam.newPage();
+  s.setDefaultTimeout(10000);
   s.on('pageerror', (e) => hatalar.push(`sayfa hatası: ${e.message}`));
   s.on('console', (m) => m.type() === 'error' && hatalar.push(`konsol: ${m.text()}`));
   s.on('request', (r) => { if (!/^(data|blob):/.test(r.url()) && !r.url().startsWith(ADRES)) hatalar.push(`dış istek: ${r.url()}`); });
@@ -57,6 +59,10 @@ async function bak(s, etiket, ad) {
       if (parseFloat(getComputedStyle(e).fontSize) < 18) c.push(`küçük yazı: ${e.textContent.trim()}`);
       if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') c.push(`taşan yazı: ${e.textContent.trim()}`);
     }
+    for (const t of document.querySelectorAll('.saat text')) {
+      const boy = parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM().a;
+      if (boy < 18) c.push(`saatte küçük yazı ${boy.toFixed(1)}: ${t.textContent}`);
+    }
     for (const i of document.images) if (i.complete && !i.naturalWidth) c.push(`yüklenmeyen resim ${i.src}`);
     return c;
   });
@@ -75,7 +81,7 @@ async function akis([etiket, secenek]) {
   const { baglam, s } = await sayfaAc(secenek);
   await git(s, '');
   await bak(s, etiket, '01-mahalle');
-  await s.locator('.dukkan').first().click();
+  await s.locator('.dukkan[href="#/firin"]').click();
   await bak(s, etiket, '02-firin');
   await s.locator('a.seviye').first().click();
   await bak(s, etiket, '03-seviye');
@@ -150,6 +156,131 @@ async function cizimler([etiket, secenek]) {
   await baglam.close();
 }
 
+// Saat kulesi: kadran, kolların açısından okunur; uygulamanın iç durumuna bakılmaz.
+const kadran = (s) => s.locator('.saat').evaluate((e) => {
+  const aci = (k) => Number(e.querySelector(k).getAttribute('transform').match(/rotate\(([\d.]+)/)[1]);
+  return Math.floor((aci('.akrep') * 2) / 60 + 0.001) * 60 + aci('.yelkovan') / 6;
+});
+const OKUNAN = new Map(Array.from({ length: 144 }, (_, i) => [okunus(i * 5), i * 5]));
+const YAZILAN = new Map(Array.from({ length: 144 }, (_, i) => [dijital(i * 5), i * 5]));
+
+/** Kolu parmakla sürükler: önce yelkovanı, sonra akrebi hedefe götürür. */
+async function surukle(s, hedef) {
+  await s.locator('.saat').scrollIntoViewIfNeeded();
+  const uc = (kol) => s.locator(`.saat .${kol} .tutamak`).evaluate((e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  const merkez = await s.locator('.saat .gobek').evaluate((e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  const cek = async (kol, aci) => {
+    const [x, y] = await uc(kol);
+    const r = Math.hypot(x - merkez[0], y - merkez[1]);
+    const bas = Math.atan2(x - merkez[0], merkez[1] - y);
+    let fark = (aci * Math.PI) / 180 - bas;
+    fark = Math.atan2(Math.sin(fark), Math.cos(fark));
+    await s.mouse.move(x, y);
+    await s.mouse.down();
+    for (let i = 1; i <= 12; i++) await s.mouse.move(merkez[0] + r * Math.sin(bas + (fark * i) / 12), merkez[1] - r * Math.cos(bas + (fark * i) / 12));
+    await s.mouse.up();
+  };
+  if ((await kadran(s)) % 60 !== hedef % 60) await cek('yelkovan', (hedef % 60) * 6);
+  if ((await s.locator('.saat.cevrilir').count()) && (await kadran(s)) !== hedef) await cek('akrep', hedef / 2);
+}
+
+/** Ekrandaki soruyu görünenden çözer. */
+async function saatCoz(s) {
+  if (await s.locator('.gun').count()) {
+    const dk = (await kadran(s)) + (/sonra/.test(await s.locator('.gun').innerText()) ? 720 : 0);
+    return { tur: 'yaz24', dk };
+  }
+  if (await s.locator('.saat.cevrilir').count()) {
+    const d = s.locator('h2 .dijital');
+    return { tur: 'kur', dk: await d.count() ? YAZILAN.get(await d.innerText()) : OKUNAN.get(await s.locator('.istenen').innerText()) };
+  }
+  const d = s.locator('.dijital');
+  if (await d.count()) { const [h, m] = (await d.innerText()).split('.').map(Number); return { tur: 'oku24', dk: h * 60 + m }; }
+  return { tur: 'oku', dk: await kadran(s) };
+}
+async function saatCevapla(s, { tur, dk }) {
+  if (tur === 'kur') { await surukle(s, dk); assert.equal(await kadran(s), dk, 'kollar hedefte'); return s.locator('[data-a=tamam]').click(); }
+  if (tur === 'yaz24') return yaz(s, dijital24(dk).replace('.', ''));
+  return s.locator('.siklar').getByRole('button', { name: tur === 'oku24' ? okunus24(dk) : okunus(dk), exact: true }).click();
+}
+
+async function saatSayfasi(secenek) {
+  const { baglam, s } = await sayfaAc(secenek);
+  // "Doğru!" beklemesi burada kısaltılır; gerçek süre Fırın akışında denenir.
+  await s.addInitScript(() => { const eski = window.setTimeout; window.setTimeout = (f, ms) => eski(f, Math.min(ms ?? 0, 150)); });
+  await git(s, '');
+  await s.evaluate(() => { localStorage['hesap-mahallesi'] = JSON.stringify({ surum: 1, bilgi: {}, seviye: { saat: { acik: 6 } } }); });
+  await s.reload();
+  return { baglam, s };
+}
+
+async function saatGenel([etiket, secenek]) {
+  const { baglam, s } = await saatSayfasi(secenek);
+  await s.locator('.dukkan[href="#/saat"]').click();
+  await bak(s, etiket, 'saat-00-kule');
+  await git(s, 'saat/oyna');
+  await s.locator('[data-n="-5"]').click();
+  assert.equal(await s.locator('.okunus').innerText(), 'ona beş var');
+  await bak(s, etiket, 'saat-01-oyna');
+  for (const [n, t] of [[5, 'oku'], [5, 'kur'], [6, 'yaz24'], [6, 'oku24']]) {
+    await git(s, `saat/${n}/kendin`);
+    await s.reload();
+    for (let i = 0; i < 40 && (await saatCoz(s)).tur !== t; i++) await s.reload();
+    await s.locator('[data-a=ipucu]').click();
+    await bak(s, etiket, `saat-ipucu-${n}-${t}`);
+  }
+  await baglam.close();
+}
+
+
+async function saatSeviyesi([etiket, secenek], n) {
+  const { baglam, s } = await saatSayfasi(secenek);
+  const cekilen = new Set();
+  const cek = async (ad) => { if (!cekilen.has(ad)) { cekilen.add(ad); await bak(s, etiket, `saat-${ad}`); } };
+  await git(s, `saat/${n}/gor`);
+  for (let i = 1; ; i++) {
+    await cek(`gor-${n}-${i}`);
+    if (await s.locator('.saat.cevrilir').count()) {
+      const hedef = { 1: 240, 2: 210, 3: 195, 4: 225, 5: 490 }[n];
+      await surukle(s, hedef);
+      await s.locator('.saat:not(.cevrilir)').waitFor();
+      await cek(`gor-${n}-${i}-oldu`);
+    }
+    if (!(await s.locator('button.ana').count())) break;
+    await s.locator('button.ana').click();
+  }
+  await git(s, `saat/${n}/birlikte`);
+  while (!(await s.locator('.bitis').count())) {
+    if (await s.locator('button.ana').count()) { await cek(`birlikte-${n}-son`); await s.locator('button.ana').click(); continue; }
+    const m = await s.locator('.mesaj').innerText();
+    if (await s.locator('.siklar').count()) {
+      const okunan = m.match(/"(.+)"/)?.[1] ?? m.match(/Doğrusu (sağ|sol) yarı/)?.[1].replace(/^s/, 'S');
+      await cek(`birlikte-${n}-sik`);
+      await (okunan ? s.locator('.siklar button', { hasText: new RegExp(`^${okunan}${/(sağ|sol) yarı/.test(m) ? ' yarı.*' : ''}$`) }) : s.locator('.siklar button').first()).click();
+    } else await yaz(s, /Doğrusu/.test(m) ? m.match(/\d+/)[0] : 999);
+  }
+  // Turu ilk soru yanlış, gerisi doğru oynar.
+  if (etiket !== 'telefon') { await baglam.close(); return; }
+  await git(s, `saat/${n}/kendin`);
+  const bir = await saatCoz(s);
+  await cek(`${bir.tur}-${n}`);
+  if (bir.tur === 'yaz24') await yaz(s, dijital24((bir.dk + 720) % 1440).replace('.', ''));
+  else if (bir.tur === 'kur') await s.locator('[data-a=tamam]').click();
+  else await s.locator('.siklar button', { hasNotText: new RegExp(`^${bir.tur === 'oku' ? okunus(bir.dk) : okunus24(bir.dk)}$`) }).first().click();
+  await cek(`yanlis-${n}-${bir.tur}`);
+  await s.locator('[data-a=anladim]').click();
+  while (!(await s.locator('.puan').count())) {
+    const q = await saatCoz(s);
+    await cek(`${q.tur}-${n}`);
+    await saatCevapla(s, q);
+    await s.locator('.mesaj.iyi').waitFor({ state: 'detached' });
+  }
+  assert.match(await s.locator('.puan').innerText(), /^9 \/ 10/);
+  await cek(`sonuc-${n}`);
+  await baglam.close();
+}
+
+// Klavye
 async function klavye() {
   const { baglam, s } = await sayfaAc({ viewport: { width: 1280, height: 800 } });
   await git(s, 'firin/1/kendin');
@@ -200,7 +331,12 @@ async function ucakModu() {
   await baglam.close();
 }
 
-await Promise.all([...BOYLAR.map(akis), ...BOYLAR.map(cizimler), klavye(), ucakModu()]);
+// En çok 6 sayfa aynı anda açık durur.
+const isler = [
+  klavye, ucakModu,
+  ...BOYLAR.flatMap((b) => [() => akis(b), () => cizimler(b), () => saatGenel(b), ...[1, 2, 3, 4, 5, 6].map((n) => () => saatSeviyesi(b, n))]),
+];
+await Promise.all(Array.from({ length: 6 }, async () => { while (isler.length) await isler.shift()(); }));
 await tarayici.close();
 sunucu.close();
 if (hatalar.length) {

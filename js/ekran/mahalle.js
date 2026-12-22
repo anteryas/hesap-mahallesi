@@ -2,11 +2,11 @@ import { bildir, kedi } from './ortak.js';
 
 const YERLER = [
   { ad: 'Fırın', konu: 'Çarpma', resim: 'firin', yol: '#/firin' },
+  { ad: 'Saat kulesi', konu: 'Saat okuma', resim: 'saat', yol: '#/saat' },
   { ad: 'Meydan', konu: 'Günün karışığı', resim: 'simitci' },
   { ad: 'Manav', konu: 'Toplama', resim: 'manav' },
   { ad: 'Bakkal', konu: 'Çıkarma', resim: 'bakkal' },
   { ad: 'Pastane', konu: 'Bölme', resim: 'pastane' },
-  { ad: 'Saat kulesi', konu: 'Saat okuma', resim: 'saat' },
 ];
 
 const selam = (saat) =>
@@ -14,7 +14,7 @@ const selam = (saat) =>
 
 export function mahalle(kok, { kurulum }) {
   kok.innerHTML = `<div class="mahalle">
-    <div class="karsila">${kedi()}<p class="balon">${selam(new Date().getHours())} Fırında ekmekler hazır. Çarpma çalışalım mı?</p></div>
+    <div class="karsila">${kedi()}<p class="balon">${selam(new Date().getHours())} Bugün Fırına mı, Saat kulesine mi gidelim?</p></div>
     <h1>Hesap Mahallesi</h1>
     <div class="cadde">${YERLER.map((y, i) => {
       const ic = `<img src="assets/img/${y.resim}.webp" width="480" height="480" alt=""><b>${y.ad}</b><span>${y.konu}</span>`;
@@ -26,7 +26,7 @@ export function mahalle(kok, { kurulum }) {
   </div>`;
   return {
     eylem: {
-      kapali: (i) => bildir(`${YERLER[i].ad} yakında açılıyor. Şimdilik Fırın'a uğra.`),
+      kapali: (i) => bildir(`${YERLER[i].ad} yakında açılıyor. Şimdilik Fırın'a ya da Saat kulesi'ne uğra.`),
       kur: () => kurulum.sor(),
     },
   };

@@ -1,75 +1,62 @@
-import { carpma, yol } from '../konular/carpma.js';
 import { adimIsaretle } from '../motor/ilerleme.js';
-import { karistir, tamSayi } from '../motor/rastgele.js';
-import { cevabiYaz, cevapKutusu, duyur, kedi, simge, tepsiler, tuslar, tusla, ust } from './ortak.js';
+import { cevabiYaz, cevapKutusu, duyur, kedi, simge, tuslar, tusla, ust } from './ortak.js';
 
-const ORNEK = 3;
-
-/** Üç örnek: seviyenin her sayısı en az bir kez, ikinci çarpan 3-9 ve hepsinde farklı. */
-export function ornekler(sayilar, rng) {
-  const t = [...sayilar];
-  while (t.length < ORNEK) t.push(sayilar[tamSayi(rng, 0, sayilar.length - 1)]);
-  const n = karistir(rng, [3, 4, 5, 6, 7, 8, 9]);
-  return t.map((x, i) => ({
-    a: x,
-    b: n[i],
-    adimlar: [
-      { soru: 'Kaç tepsi var?', cevap: x },
-      { soru: 'Bir tepside kaç ekmek var?', cevap: n[i] },
-      ...yol(x, n[i]).map((y) => ({ soru: `${y.ifade} =`, yazi: `${y.ifade} = ${y.cevap}`, cevap: y.cevap })),
-    ],
-  }));
-}
-
-export function birlikte(kok, { depo, rng }, s) {
-  const liste = ornekler(s.sayilar, rng);
+export function birlikte(kok, { depo, rng }, yer, s) {
+  const liste = yer.gorunum.ornekler(s, rng);
   let o = 0, i = 0, yazi = '', mesaj = '', hal = '';
 
   const ciz = () => {
-    const ustte = ust('Birlikte yap', `#/firin/${s.no}`, `${s.no}. seviye`);
+    const ustte = ust('Birlikte yap', `#/${yer.yol}/${s.no}`, `${s.no}. seviye`, yer.resim);
     if (o === liste.length) {
       kok.innerHTML = `<div class="ic">${ustte}<div class="kart orta bitis">${kedi('sevinc')}<h2>Birlikte başardık!</h2>
-        <p>Şimdi sıra sende.</p><a class="dugme ana" href="#/firin/${s.no}/kendin">Kendin yap</a></div></div>`;
+        <p>Şimdi sıra sende.</p><a class="dugme ana" href="#/${yer.yol}/${s.no}/kendin">Kendin yap</a></div></div>`;
       return;
     }
-    const { a, b, adimlar } = liste[o];
-    const bitti = i === adimlar.length;
+    const { resim, adimlar, sonuc } = liste[o];
     const adim = adimlar[i];
+    const giris = () => (adim.siklar
+      ? `<p class="soru yazili">${adim.soru}</p>`
+      : `<p class="soru yazili">${adim.soru} ${cevapKutusu(yazi)}</p>`);
     kok.innerHTML = `<div class="ic">${ustte}<div class="kart cozum">
-      <p class="orta">Örnek ${o + 1} / ${ORNEK}</p>
-      ${tepsiler(a, b)}
+      <p class="orta">Örnek ${o + 1} / ${liste.length}</p>
+      ${resim}
       <ul class="yapilan">${adimlar.slice(0, i).filter((x) => x.yazi).map((x) => `<li>${x.yazi}</li>`).join('')}</ul>
-      ${bitti
-        ? `<p class="soru">${a} × ${b} = ${a * b}</p><p class="mesaj iyi">${simge('tik')} ${a} tepside ${a * b} ekmek var.</p><button class="ana" data-a="sonraki">Devam</button>`
-        : `<p class="soru yazili">${adim.soru} ${cevapKutusu(yazi)}</p><p class="mesaj ${hal}">${hal === 'iyi' ? simge('tik') : ''} ${mesaj}</p>${tuslar()}`}
+      ${adim
+        ? `${giris()}<p class="mesaj ${hal}">${hal === 'iyi' ? simge('tik') : ''} ${mesaj}</p>
+          ${adim.siklar ? `<div class="siklar">${adim.siklar.map((x) => `<button class="sari" data-a="sec" data-n="${x.deger}">${x.metin}</button>`).join('')}</div>` : tuslar()}`
+        : `${sonuc}<button class="ana" data-a="sonraki">Devam</button>`}
       </div></div>`;
   };
 
-  const tus = (t) => {
-    const adim = liste[o]?.adimlar[i];
-    if (!adim) return;
-    if (t !== 'tamam') {
-      yazi = tusla(yazi, t);
-      cevabiYaz(yazi);
-      return;
-    }
-    if (!yazi) return;
-    const dogru = Number(yazi) === adim.cevap;
+  const cevapla = (deger) => {
+    const adim = liste[o].adimlar[i];
+    const dogru = deger === adim.cevap;
     yazi = '';
     hal = dogru ? 'iyi' : '';
-    mesaj = dogru ? 'Doğru!' : `Doğrusu ${adim.cevap}. Şimdi sen yaz.`;
+    mesaj = dogru ? 'Doğru!' : `Doğrusu ${adim.dogrusu ?? adim.cevap}. Şimdi sen ${adim.siklar ? 'seç' : 'yaz'}.`;
     if (dogru) i++;
     duyur(mesaj);
     ciz();
+  };
+  const tus = (t) => {
+    const adim = liste[o]?.adimlar[i];
+    if (!adim || adim.siklar) return;
+    if (t !== 'tamam') {
+      yazi = tusla(yazi, t);
+      cevabiYaz(yazi);
+    } else if (yazi) cevapla(Number(yazi));
   };
   const sonraki = () => {
     if (i !== liste[o]?.adimlar.length) return;
     o++;
     i = 0;
     mesaj = hal = '';
-    if (o === liste.length) depo.yaz(adimIsaretle(depo.kayit, carpma.id, s.no, 'birlikte'));
+    if (o === liste.length) depo.yaz(adimIsaretle(depo.kayit, yer.konu.id, s.no, 'birlikte'));
     ciz();
   };
   ciz();
-  return { eylem: { tus, sonraki }, tus: (t) => (t === 'tamam' && i === liste[o]?.adimlar.length ? sonraki() : tus(t)) };
+  return {
+    eylem: { tus, sonraki, sec: (n) => cevapla(Number(n)) },
+    tus: (t) => (t === 'tamam' && i === liste[o]?.adimlar.length ? sonraki() : tus(t)),
+  };
 }

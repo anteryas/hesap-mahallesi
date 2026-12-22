@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { anahtar, carpma, kolayYol, yol } from '../js/konular/carpma.js';
-import { ornekler } from '../js/ekran/birlikte.js';
+import { ornekler } from '../js/ekran/carpma-ekran.js';
 import { bosKayit } from '../js/motor/ilerleme.js';
 import { turKur } from '../js/motor/tur.js';
 import { tohumlu } from '../js/motor/rastgele.js';
@@ -61,7 +61,7 @@ test('Birlikte yap örnekleri tutarlı', () => {
   const rng = tohumlu(5);
   for (const s of carpma.seviyeler)
     for (let i = 0; i < 200; i++) {
-      const o = ornekler(s.sayilar, rng);
+      const o = ornekler(s, rng);
       assert.equal(o.length, 3);
       assert.ok(s.sayilar.every((t) => o.some((x) => x.a === t)));
       for (const x of o) assert.equal(x.adimlar.at(-1).cevap, x.a * x.b);

@@ -1,9 +1,9 @@
-import { carpma } from './konular/carpma.js';
 import { acikSeviye } from './motor/ilerleme.js';
 import { depoAc } from './depo.js';
 import { duyur } from './ekran/ortak.js';
 import { mahalle } from './ekran/mahalle.js';
-import { firin, seviye, tablo } from './ekran/firin.js';
+import { YERLER } from './ekran/yerler.js';
+import { dukkan, seviye } from './ekran/dukkan.js';
 import { gor } from './ekran/gor.js';
 import { birlikte } from './ekran/birlikte.js';
 import { kendin } from './ekran/kendin.js';
@@ -34,7 +34,7 @@ const kurDugmesi = () => {
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); kurulumOlayi = e; kurDugmesi(); });
 addEventListener('appinstalled', () => { kurulumOlayi = null; kurDugmesi(); });
 
-// Yollar: #/  #/firin  #/firin/tablo  #/firin/2  #/firin/2/gor|birlikte|kendin
+// Yollar: #/  #/firin  #/firin/tablo  #/saat/2  #/saat/2/gor|birlikte|kendin
 let ekran = {};
 const mahallede = () => !location.hash.replace(/^#\/?/, '');
 const ADIM = { gor, birlikte, kendin };
@@ -42,12 +42,13 @@ const ADIM = { gor, birlikte, kendin };
 function ac() {
   ekran.kapat?.();
   duyur('');
-  const [yer, no, adim] = location.hash.replace(/^#\/?/, '').split('/');
-  const s = carpma.seviyeler.find((x) => String(x.no) === no);
-  if (yer !== 'firin') ekran = mahalle(kok, baglam);
-  else if (no === 'tablo') ekran = tablo(kok, baglam);
-  else if (s && s.no <= acikSeviye(baglam.depo.kayit, carpma.id)) ekran = (ADIM[adim] ?? seviye)(kok, baglam, s);
-  else ekran = firin(kok, baglam);
+  const [yol, no, adim] = location.hash.replace(/^#\/?/, '').split('/');
+  const yer = YERLER.find((x) => x.yol === yol);
+  const s = yer?.konu.seviyeler.find((x) => String(x.no) === no);
+  if (!yer) ekran = mahalle(kok, baglam);
+  else if (no === yer.ek.yol) ekran = yer.ek.ac(kok, baglam);
+  else if (s && s.no <= acikSeviye(baglam.depo.kayit, yer.konu.id)) ekran = (ADIM[adim] ?? seviye)(kok, baglam, yer, s);
+  else ekran = dukkan(kok, baglam, yer);
   scrollTo(0, 0);
 }
 

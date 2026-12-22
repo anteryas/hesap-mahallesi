@@ -98,6 +98,29 @@ button:active{transform:translateY(2px)}
 .puan{font-size:3.4rem;font-weight:800;line-height:1}
 .bitis .kedi{width:110px;align-self:center}
 
+/* Saat */
+.saat{display:block;margin:auto;width:100%;max-width:max(300px,40vh);max-height:max(38vh,215px)}
+.kart.cozum .saat{max-height:max(34vh,215px)}
+.kart .saat.halkali,.kart.cozum .saat.halkali{max-height:max(44vh,285px)}
+.saat.cevrilir{touch-action:none;cursor:grab}
+.saat .yuz{fill:#fffdf6}.saat .gecen{fill:#cfe3ff}.saat .kalan{fill:#ffdcb5}
+.saat .cerceve{fill:none;stroke:var(--yazi);stroke-width:6}
+.saat .ince{stroke:var(--yazi);stroke-width:1.2}.saat .kalin{stroke:var(--yazi);stroke-width:3}
+.saat text{font:800 21px 'Baloo 2',sans-serif;fill:var(--yazi);text-anchor:middle}
+.saat .yari{text-anchor:start}.saat .yari.sag{text-anchor:end}
+.saat .dakika{font-size:20px;fill:var(--mavi)}
+.saat g path{stroke-linecap:round;fill:none}
+.saat .akrep path{stroke:#b3400e;stroke-width:12}.saat .yelkovan path{stroke:var(--mavi);stroke-width:6}
+.saat .akrep .tutamak{fill:#b3400e}.saat .yelkovan .tutamak{fill:var(--mavi)}
+.saat .tutamak{stroke:#fff;stroke-width:3}.saat .gobek{fill:var(--yazi)}
+.dijital{display:block;font-size:1.9rem;font-weight:800;line-height:1.1;background:var(--yazi);color:#fff;border-radius:14px;padding:6px 18px 2px;width:fit-content;margin:0 auto;letter-spacing:.04em}
+h2 .dijital,h2 .istenen{margin-top:4px}.istenen{display:block}.istenen,.okunus{font-size:1.45rem;font-weight:800;text-align:center;line-height:1.15}
+.gun{align-self:center;background:var(--acik);border-radius:99px;padding:4px 18px}
+.siklar{display:grid;grid-template-columns:1fr 1fr;gap:8px}.siklar.tek{grid-template-columns:1fr}
+.siklar button{min-height:60px;line-height:1.15;padding:6px 8px}.siklar .secili{background:var(--yesil);color:#fff}
+.cevir{display:flex;gap:12px}.cevir div{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;text-align:center}
+.cevir span{grid-column:1/-1}.cevir button{font-size:1.5rem;padding:0;min-height:48px}
+
 /* Tablo */
 .sayilar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .sayilar button{font-size:1.3rem;padding:0}

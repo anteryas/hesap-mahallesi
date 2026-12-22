@@ -1,6 +1,6 @@
 # Hesap Mahallesi: tasarım dosyası
 
-"Hesap Mahallesi" çalışma adıdır, sonradan değişebilir.
+Uygulamanın adı "Hesap Mahallesi"dir (kesinleşti, 23 Aralık 2026).
 
 ## 1. Amaç
 

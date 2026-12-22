@@ -162,6 +162,8 @@ export const bolme = {
     const acik = acikBolenler(kayit);
     return kosullu(s) ? s.bilgiler.filter((k) => acik.includes(bolen(k))) : s.bilgiler;
   },
+  /** 15 ÷ 5 hem 1. hem 2. seviyede ayrı bilgidir; Meydan'da ikisi aynı soru sayılır. */
+  es: (anahtar) => anahtar.replace(/^bolme:[12]\//, 'bolme:'),
   /** Seviye henüz açılamıyorsa nedeni. */
   engel: (kayit, s) => (s.no >= 2 && !acikBolenler(kayit).length ? "Önce Fırın'da 1. seviyeyi geç." : null),
   /** Seviye ekranındaki not. */

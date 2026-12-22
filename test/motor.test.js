@@ -89,7 +89,7 @@ test('depo: bozuk, eski ya da kapalı depoda uygulama açılır', () => {
   assert.deepEqual(depoAc(null).kayit, bosKayit());
   assert.doesNotThrow(() => depoAc(null).yaz(bosKayit()));
   assert.deepEqual(temizle({ bilgi: { a: 1, b: null, c: { seri: 'x' } }, seviye: { carpma: { acik: 'x', son: 4, adim: { 1: 3 } } } }),
-    { bilgi: {}, seviye: { carpma: { acik: 1, son: {}, adim: {} } } });
+    { ...bosKayit(), seviye: { carpma: { acik: 1, son: {}, adim: {} } } });
 
   const d = sahte();
   const kayit = adimIsaretle(uygula(bosKayit(), {}, { dogru: false }), 'carpma', 1, 'gor');

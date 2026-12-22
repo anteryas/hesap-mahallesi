@@ -46,7 +46,7 @@ export function yanlisHtml(q, yanit, tani) {
     <div class="ipucu"><b>Kolay yolu</b>${bagla(`${y.cevrik ? `<p>${q.a} × ${q.b} ile ${q.b} × ${q.a} aynıdır.</p>` : ''}<p>${y.adimlar.map((x) => `${x.ifade} = ${x.cevap}`).join('<br>')}</p>`)}</div>`;
 }
 
-export const seslen = (q) => `${q.a} çarpı ${q.b}`;
+export const seslen = (q) => (q.sayilar ?? [q.a, q.b]).join(' çarpı ');
 
 /** Gör ekranının bir sayfası. say: tepsiler dokunarak tek tek sayılır. */
 export function sahne(g, yenile) {

@@ -7,6 +7,9 @@ const SIMGE = {
   kilit: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   ampul: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c1 1 1 1.5 1 2.5h6c0-1 0-1.5 1-2.5A6 6 0 0 0 12 3z"/>',
   geri: '<path d="M15 5l-7 7 7 7"/>',
+  ses: '<path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
+  sessiz: '<path d="M4 9.5v5h4l5 4v-13l-5 4zM17 9.5l5 5M22 9.5l-5 5"/>',
+  ay: '<path d="M19.5 14.5A8 8 0 1 1 10 4.5a6.5 6.5 0 0 0 9.5 10z"/>',
   nokta: '<circle cx="12" cy="12" r="7"/>',
 };
 export const simge = (ad) => `<svg class="simge" viewBox="0 0 24 24" aria-hidden="true">${SIMGE[ad]}</svg>`;
@@ -14,6 +17,9 @@ export const simge = (ad) => `<svg class="simge" viewBox="0 0 24 24" aria-hidden
 /** İşlemler satır sonunda bölünmesin: 10 × 9 */
 export const bagla = (metin) =>
   metin.replace(/(\d) ([×÷+−]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/ = (?=\d)/g, '\u00a0=\u00a0');
+
+/** Türkçe ses yoksa ya da ses kapalıysa CSS gizler (html[data-okur]). */
+export const dinleDugmesi = () => `<button class="sari dinle" data-a="dinle" aria-label="Sesli oku">${simge('ses')}</button>`;
 
 export const kedi = (hal = '') =>
   `<img class="kedi ${hal}" src="assets/img/kedi.webp" width="274" height="480" alt="">`;

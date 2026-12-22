@@ -1,15 +1,24 @@
 // İlerleme kaydı üzerinde çalışan saf fonksiyonlar. Verilen kaydı değiştirmez, yenisini döndürür.
 //
 // kayit = {
-//   bilgi:  { 'carpma:7x8': { seri, zor, gun } },   seri: üst üste ipucusuz ilk deneme doğrusu (0-3)
-//   seviye: { carpma: { acik, son: { 1: [1,0,...] }, adim: { 1: ['gor','birlikte'] } } }
+//   bilgi:  { 'carpma:7x8': { seri, zor, gun, asama?, tekrar? } },   seri: üst üste ipucusuz ilk deneme doğrusu (0-3)
+//             öğrenilen bilgide asama: kaçıncı aralık, tekrar: yeniden sorulacağı gün
+//   seviye: { carpma: { acik, son: { 1: [1,0,...] }, adim: { 1: ['gor','birlikte'] } } },
+//   meydan: { gun, sayi },   son bitirilen gün ve toplam gün (süs sayısı da budur)
+//   ayar:   { ses, gorunum }
 // }
+
+import { gunEkle } from './tarih.js';
 
 export const OGRENILDI = 3;
 export const PENCERE = 10;
 export const GECME = 8;
 
-export const bosKayit = () => ({ bilgi: {}, seviye: {} });
+/** Öğrenilen bilgi bu kadar gün sonra yeniden sorulur; sonuncusu yinelenir. */
+export const ARALIK = [1, 3, 7, 21];
+export const GORUNUM = ['otomatik', 'gece', 'gunduz'];
+
+export const bosKayit = () => ({ bilgi: {}, seviye: {}, meydan: { gun: '', sayi: 0 }, ayar: { ses: true, gorunum: 'otomatik' } });
 
 const bosSeviye = () => ({ acik: 1, son: {}, adim: {} });
 const seviyeKaydi = (kayit, konu) => kayit.seviye[konu] ?? bosSeviye();
@@ -24,12 +33,31 @@ export function durum(kayit, anahtar) {
   return b.seri >= OGRENILDI ? 'ogrenildi' : 'ogreniyor';
 }
 
-/** Zorlanılan bilgi en sık, öğrenilen en seyrek gelir. */
-export const agirlik = (kayit, anahtar) =>
-  ({ zor: 8, yeni: 4, ogreniyor: 3, ogrenildi: 1 })[durum(kayit, anahtar)];
+/** Öğrenilen bilginin yeniden sorulacağı gün. Eski kayıtlarda gün yazılı değildir: ertesi gün sayılır. */
+export const tekrarGunu = (kayit, anahtar) => {
+  const b = kayit.bilgi[anahtar];
+  return b.tekrar ?? gunEkle(b.gun, ARALIK[0]);
+};
+export const tekrarGeldi = (kayit, anahtar, gun) =>
+  durum(kayit, anahtar) === 'ogrenildi' && tekrarGunu(kayit, anahtar) <= gun;
+
+/** Zorlanılan bilgi en sık, öğrenilen en seyrek gelir. Tekrar günü gelen, yeni bilgi kadar sık. */
+export const agirlik = (kayit, anahtar, gun = '') =>
+  (gun && tekrarGeldi(kayit, anahtar, gun) ? 4 : { zor: 8, yeni: 4, ogreniyor: 3, ogrenildi: 1 }[durum(kayit, anahtar)]);
+
+/** Öğrenilen bilgi doğru bilindi: günü geldiyse aralık büyür, gelmediyse takvim değişmez. */
+function takvim(kayit, anahtar, eskiSeri, gun) {
+  if (eskiSeri < OGRENILDI) return { asama: 0, tekrar: gunEkle(gun, ARALIK[0]) };
+  const { asama = 0 } = kayit.bilgi[anahtar];
+  const tekrar = tekrarGunu(kayit, anahtar);
+  if (tekrar > gun) return { asama, tekrar };
+  const yeni = Math.min(asama + 1, ARALIK.length - 1);
+  return { asama: yeni, tekrar: gunEkle(gun, ARALIK[yeni]) };
+}
 
 /**
  * Bir cevabı işler.
+ * seviye: null ise (Meydan) seviye açılmasına sayılmaz.
  * ilk: bu turda sorunun ilk sorulması. Tekrar gelen soruda doğru, öğrenildi sayısına eklenmez.
  */
 export function cevapIsle(kayit, { konu, seviye, anahtar, dogru, ipucu, ilk, gun }) {
@@ -37,9 +65,12 @@ export function cevapIsle(kayit, { konu, seviye, anahtar, dogru, ipucu, ilk, gun
   let yeni = eski;
   if (!dogru) yeni = { seri: 0, zor: true };
   else if (ilk && ipucu) yeni = { seri: 0, zor: eski.zor };
-  else if (ilk) yeni = { seri: Math.min(OGRENILDI, eski.seri + 1), zor: false };
+  else if (ilk) {
+    yeni = { seri: Math.min(OGRENILDI, eski.seri + 1), zor: false };
+    if (yeni.seri === OGRENILDI) Object.assign(yeni, takvim(kayit, anahtar, eski.seri, gun));
+  }
   const bilgi = { ...kayit.bilgi, [anahtar]: { ...yeni, gun } };
-  if (!ilk) return { kayit: { ...kayit, bilgi }, acilan: null };
+  if (!ilk || seviye === null) return { kayit: { ...kayit, bilgi }, acilan: null };
 
   const s = seviyeKaydi(kayit, konu);
   const son = [...(s.son[seviye] ?? []), dogru && !ipucu ? 1 : 0].slice(-PENCERE);
@@ -80,6 +111,8 @@ export function temizle(ham) {
       zor: b.zor === true,
       gun: typeof b.gun === 'string' ? b.gun : '',
     };
+    if (kayit.bilgi[k].seri === OGRENILDI && gunEkle(b.tekrar, 0) === b.tekrar)
+      Object.assign(kayit.bilgi[k], { asama: Number.isInteger(b.asama) ? Math.max(0, Math.min(ARALIK.length - 1, b.asama)) : 0, tekrar: b.tekrar });
   }
   for (const [konu, s] of Object.entries(nesne(nesne(ham).seviye))) {
     const t = bosSeviye();
@@ -90,5 +123,9 @@ export function temizle(ham) {
       if (Array.isArray(d)) t.adim[n] = d.filter((x) => typeof x === 'string');
     kayit.seviye[konu] = t;
   }
+  const { meydan, ayar } = nesne(ham);
+  if (Number.isInteger(meydan?.sayi) && meydan.sayi > 0) kayit.meydan = { gun: typeof meydan.gun === 'string' ? meydan.gun : '', sayi: meydan.sayi };
+  if (ayar?.ses === false) kayit.ayar.ses = false;
+  if (GORUNUM.includes(ayar?.gorunum)) kayit.ayar.gorunum = ayar.gorunum;
   return kayit;
 }

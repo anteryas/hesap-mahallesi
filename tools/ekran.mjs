@@ -1,4 +1,4 @@
-// Gerçek tarayıcıda denetim (Playwright gerekir): node tools/ekran.mjs [resim klasörü] [firin|saat|manav|bakkal|pastane]
+// Gerçek tarayıcıda denetim (Playwright gerekir): node tools/ekran.mjs [resim klasörü] [firin|saat|manav|bakkal|pastane|meydan|gece]
 // 360 px telefon, tablet ve 1920 px tahtada bütün ekranlar; ölçüler, uçak modu ve güncelleme.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -30,8 +30,19 @@ const ADRES = `http://localhost:${sunucu.address().port}/`;
 const tarayici = await chromium.launch();
 const hatalar = [];
 
-async function sayfaAc(secenek) {
-  const baglam = await tarayici.newContext({ deviceScaleFactor: 2, reducedMotion: 'reduce', locale: 'tr-TR', ...secenek });
+async function sayfaAc({ sessiz = false, ...secenek }) {
+  const baglam = await tarayici.newContext({ deviceScaleFactor: 2, reducedMotion: 'reduce', locale: 'tr-TR', timezoneId: 'Europe/Istanbul', ...secenek });
+  // Saat sabittir; yoksa görüntüler denetimin çalıştığı saate göre gece ya da gündüz çıkar.
+  await baglam.clock.setFixedTime(new Date('2026-12-22T10:00:00+03:00'));
+  // Bu tarayıcıda Türkçe ses yoktur; Dinle düğmesi de ölçülsün diye sahtesi konur.
+  if (!sessiz) await baglam.addInitScript(() => {
+    window.okunan = [];
+    window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+    Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [{ lang: 'tr-TR', localService: true }], speak: (u) => window.okunan.push(u.text), cancel() {} } });
+    window.notalar = 0;
+    const eski = AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator = function () { window.notalar++; return eski.call(this); };
+  });
   const s = await baglam.newPage();
   s.setDefaultTimeout(10000);
   s.on('pageerror', (e) => hatalar.push(`sayfa hatası: ${e.message}`));
@@ -58,6 +69,18 @@ async function bak(s, etiket, ad) {
       if (!metin || e.closest('.gizli-yazi,svg') || !e.getClientRects().length) continue;
       if (parseFloat(getComputedStyle(e).fontSize) < 18) c.push(`küçük yazı: ${e.textContent.trim()}`);
       if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') c.push(`taşan yazı: ${e.textContent.trim()}`);
+    }
+    // Yazı-zemin karşıtlığı (WCAG AA). Çizimlerin içi buraya girmez, gözle bakılır.
+    const renk = (x) => x.match(/[\d.]+/g).map(Number);
+    const isik = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0);
+    for (const e of document.querySelectorAll('#uygulama *,.bildirim')) {
+      if (!e.getClientRects().length || e.closest('.gizli-yazi,.cizili') || (e.closest('svg') && !e.matches('svg.simge')) || (!e.matches('svg.simge') && ![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()))) continue;
+      const st = getComputedStyle(e);
+      let z = e;
+      while (z && (renk(getComputedStyle(z).backgroundColor)[3] ?? 1) < 1) z = z.parentElement;
+      const [a, b] = [isik(renk(st.color)), isik(renk(z ? getComputedStyle(z).backgroundColor : 'rgb(255,255,255)'))].sort((x, y) => y - x);
+      const oran = (a + 0.05) / (b + 0.05), boy = parseFloat(st.fontSize);
+      if (oran < (boy >= 24 || (boy >= 18.6 && st.fontWeight >= 700) || e.matches('svg') ? 3 : 4.5)) c.push(`düşük karşıtlık ${oran.toFixed(1)}: ${e.textContent.trim() || 'simge'} (${e.className.baseVal ?? e.className})`);
     }
     for (const t of document.querySelectorAll('.saat text, .nesne text, .cengel text')) {
       const boy = parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM().a;
@@ -378,6 +401,104 @@ async function pastaneKilidi([etiket, secenek]) {
   await baglam.close();
 }
 
+const kayitKoy = async (s, kayit) => {
+  await git(s, '');
+  await s.evaluate((k) => { localStorage['hesap-mahallesi'] = JSON.stringify({ surum: 1, bilgi: {}, seviye: {}, ...k }); }, kayit);
+  await s.reload();
+};
+const HEPSI = { toplama: { acik: 6 }, cikarma: { acik: 5 }, carpma: { acik: 8 }, bolme: { acik: 5 }, saat: { acik: 6 } };
+const kisaBekle = (s) => s.addInitScript(() => { const eski = window.setTimeout; window.setTimeout = (f, ms) => eski(f, Math.min(ms ?? 0, 150)); });
+
+/** Yeni bir çocuk Meydan'ı iki gün oynar: ilk gün bir yanlış, süs, ses; ertesi gün yeni süs. */
+async function meydanAkisi([etiket, secenek]) {
+  const { baglam, s } = await sayfaAc(secenek);
+  await kisaBekle(s);
+  await kayitKoy(s, {});
+  const coz = async () => {
+    if (await s.locator('.ust img[src*="saat"]').count()) await saatCevapla(s, await saatCoz(s));
+    else await islemCoz(s);
+    await s.locator('.mesaj.iyi').waitFor({ state: 'detached' });
+  };
+  const tur = async () => { while (!(await s.locator('.puan').count())) await coz(); };
+  await s.locator('.dukkan[href="#/meydan"]').click();
+  await bak(s, etiket, 'meydan-01-giris');
+  await s.locator('a.ana').click();
+  await s.locator('.noktalar').waitFor();
+  while (await s.locator('.ust img[src*="saat"]').count()) await coz();
+  await s.locator('.dinle').click();
+  assert.match((await s.evaluate(() => window.okunan)).at(-1), /\d+ (artı|eksi|çarpı|bölü) \d+/);
+  await islemCoz(s, true);
+  await bak(s, etiket, 'meydan-02-yanlis');
+  await s.locator('.dinle').click();
+  assert.match((await s.evaluate(() => window.okunan)).at(-1), /^Doğrusu: .*eşittir/);
+  await s.locator('[data-a=anladim]').click();
+  await tur();
+  assert.match(await s.locator('.puan').innerText(), /^9 \/ 10/);
+  assert.ok(await s.evaluate(() => window.notalar) > 0, 'doğruda ses çalar');
+  await bak(s, etiket, 'meydan-03-sonuc');
+  await s.locator('a.ana').click();
+  await s.locator('.susler li').first().waitFor();
+  assert.equal(await s.locator('.susler li').count(), 1);
+  await bak(s, etiket, 'meydan-04-mahalle');
+  await s.locator('[data-a=ses]').click();
+  await s.evaluate(() => { window.notalar = 0; });
+  await s.locator('.dukkan[href="#/meydan"]').click();
+  await bak(s, etiket, 'meydan-05-bitti');
+  if (etiket === 'telefon') {
+    await s.locator('.kart .dugme').click();
+    await s.locator('.noktalar').waitFor();
+    assert.equal(await s.locator('.dinle').isVisible(), false, 'ses kapalıyken Dinle gizli');
+    await tur();
+    assert.equal(await s.evaluate(() => window.notalar), 0, 'ses kapalıyken çalmaz');
+    assert.equal(await s.locator('.odul').count(), 0, 'günde bir süs');
+    await baglam.clock.setFixedTime(new Date('2026-12-24T10:00:00+03:00'));
+    await s.locator('[data-a=yeniden]').click();
+    await tur();
+    assert.match(await s.locator('.odul').getAttribute('alt'), /Bank/);
+  }
+  await baglam.close();
+}
+
+/** Dolu bir mahalle ve gece görünümünde her tür ekran. */
+async function geceMahallesi([etiket, secenek]) {
+  const { baglam, s } = await sayfaAc(secenek);
+  const kayit = { seviye: HEPSI, meydan: { gun: '2026-12-22', sayi: 17 } };
+  await kayitKoy(s, { ...kayit, ayar: { gorunum: 'gunduz' } });
+  await bak(s, etiket, 'dolu-mahalle');
+  await kayitKoy(s, kayit);
+  assert.equal(await s.locator('html[data-gece]').count(), 0);
+  await baglam.clock.setFixedTime(new Date('2026-12-22T21:00:00+03:00'));
+  await s.reload();
+  assert.equal(await s.locator('html[data-gece]').count(), 1, 'akşam kendiliğinden gece');
+  await bak(s, etiket, 'gece-mahalle');
+  await s.locator('[data-a=gorunum]').click();
+  await s.locator('[data-a=gorunum]').click();
+  assert.equal(await s.locator('html[data-gece]').count(), 0, 'gündüz seçilince gündüz');
+  await s.locator('[data-a=gorunum]').click();
+  for (const y of ['firin', 'firin/tablo', 'saat/oyna', 'saat/3/gor', 'manav/2', 'manav/2/gor', 'bakkal/2/gor', 'pastane/1/gor', 'firin/1/gor', 'meydan']) {
+    await git(s, y);
+    if (y === 'saat/3/gor') await s.locator('[data-a=ileri]').click();
+    await bak(s, etiket, `gece-${y.replaceAll('/', '-')}`);
+  }
+  await kayitKoy(s, { ...kayit, seviye: { ...HEPSI, carpma: { acik: 2 } } });
+  await git(s, 'firin');
+  await bak(s, etiket, 'gece-kilitli');
+  await kayitKoy(s, kayit);
+  for (const y of ['firin/4', 'firin/5', 'firin/8', 'manav/4', 'bakkal/5', 'pastane/1', 'pastane/2', 'pastane/3', 'pastane/4', 'saat/5', 'saat/6']) {
+    await git(s, `${y}/kendin`);
+    const ad = `gece-${y.replace('/', '-')}`;
+    await bak(s, etiket, `${ad}-soru`);
+    if (!y.startsWith('saat')) {
+      await islemCoz(s, true);
+      await bak(s, etiket, `${ad}-yanlis`);
+      await s.locator('[data-a=anladim]').click();
+    }
+    await s.locator('[data-a=ipucu]').click();
+    await bak(s, etiket, `${ad}-ipucu`);
+  }
+  await baglam.close();
+}
+
 // Klavye
 async function klavye() {
   const { baglam, s } = await sayfaAc({ viewport: { width: 1280, height: 800 } });
@@ -393,7 +514,7 @@ async function klavye() {
 
 // Uçak modu ve soru ortasında güncelleme
 async function ucakModu() {
-  const { baglam, s } = await sayfaAc({ viewport: { width: 360, height: 640 } });
+  const { baglam, s } = await sayfaAc({ viewport: { width: 360, height: 640 }, sessiz: true });
   await git(s, '');
   await s.evaluate(() => navigator.serviceWorker.ready);
   await s.waitForFunction(() => navigator.serviceWorker.controller);
@@ -403,6 +524,7 @@ async function ucakModu() {
   await git(s, 'firin/1/kendin');
   await s.reload();
   await bak(s, 'ucak', '02-soru');
+  assert.equal(await s.locator('.dinle').isVisible(), false, 'Türkçe ses yoksa Dinle düğmesi gizli');
   const yeni = await baglam.newPage();
   await yeni.goto(ADRES);
   assert.equal(await yeni.locator('.dukkan').count(), 6);
@@ -435,6 +557,8 @@ const isler = Object.entries({
   firin: [klavye, ucakModu, ...BOYLAR.flatMap((b) => [() => akis(b), () => cizimler(b), ...[5, 6, 7, 8].map((n) => () => dukkanSeviyesi(b, 'firin', n))])],
   saat: BOYLAR.flatMap((b) => [() => saatGenel(b), ...[1, 2, 3, 4, 5, 6].map((n) => () => saatSeviyesi(b, n))]),
   ...Object.fromEntries(['manav', 'bakkal', 'pastane'].map((y) => [y, BOYLAR.flatMap((b) => [1, 2, 3, 4, 5].map((n) => () => dukkanSeviyesi(b, y, n)))])),
+  meydan: BOYLAR.map((b) => () => meydanAkisi(b)),
+  gece: BOYLAR.map((b) => () => geceMahallesi(b)),
 }).map(([ad, x]) => [ad, ad === 'pastane' ? [...x, ...BOYLAR.map((b) => () => pastaneKilidi(b))] : x]).filter(([ad]) => !yalniz || ad === yalniz).flatMap(([, x]) => x);
 await Promise.all(Array.from({ length: 8 }, async () => { while (isler.length) await isler.shift()(); }));
 await tarayici.close();

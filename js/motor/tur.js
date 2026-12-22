@@ -8,7 +8,7 @@ export const TUR_BOYU = 10;
 export const EK_SINIRI = 15;
 
 /** 10 bilgi seçer. Bilgi sayısı 10'dan azsa tekrar eder ama aynısı art arda gelmez. */
-export function turKur(konu, seviyeNo, kayit, rng) {
+export function turKur(konu, seviyeNo, kayit, rng, gun) {
   const seviye = konu.seviyeler.find((s) => s.no === seviyeNo);
   // Bölmede yalnızca çarpması öğrenilmiş bölenler sorulur.
   const bilgiler = konu.acikBilgiler?.(kayit, seviye) ?? seviye.bilgiler;
@@ -18,7 +18,7 @@ export function turKur(konu, seviyeNo, kayit, rng) {
   while (secilen.length < TUR_BOYU) {
     const kalan = bilgiler.filter((k) => !secilen.includes(k));
     const aday = kalan.length ? kalan : bilgiler.filter((k) => kez(k) < 4);
-    secilen.push(agirlikliSec(rng, aday, (k) => agirlik(kayit, k)));
+    secilen.push(agirlikliSec(rng, aday, (k) => agirlik(kayit, k, gun)));
   }
   let sira;
   do sira = karistir(rng, secilen);

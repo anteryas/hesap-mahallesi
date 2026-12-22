@@ -7,6 +7,9 @@ import { dukkan, seviye } from './ekran/dukkan.js';
 import { gor } from './ekran/gor.js';
 import { birlikte } from './ekran/birlikte.js';
 import { kendin } from './ekran/kendin.js';
+import { meydan, meydanTur } from './ekran/meydan.js';
+import { temaUygula } from './ekran/tema.js';
+import { sesAc } from './ses.js';
 
 const kok = document.getElementById('uygulama');
 kok.tabIndex = -1;
@@ -15,8 +18,10 @@ let yerelDepo = null;
 try { yerelDepo = localStorage; } catch { /* depo yasak: kayıtsız çalışır */ }
 
 let kurulumOlayi = null;
+const depo = depoAc(yerelDepo);
 const baglam = {
-  depo: depoAc(yerelDepo),
+  depo,
+  ses: sesAc(() => depo.kayit.ayar.ses),
   rng: Math.random,
   kurulum: {
     hazir: () => kurulumOlayi !== null,
@@ -34,7 +39,7 @@ const kurDugmesi = () => {
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); kurulumOlayi = e; kurDugmesi(); });
 addEventListener('appinstalled', () => { kurulumOlayi = null; kurDugmesi(); });
 
-// Yollar: #/  #/firin  #/firin/tablo  #/saat/2  #/saat/2/gor|birlikte|kendin
+// Yollar: #/  #/firin  #/firin/tablo  #/saat/2  #/saat/2/gor|birlikte|kendin  #/meydan  #/meydan/tur
 let ekran = {};
 const mahallede = () => !location.hash.replace(/^#\/?/, '');
 const ADIM = { gor, birlikte, kendin };
@@ -42,10 +47,12 @@ const ADIM = { gor, birlikte, kendin };
 function ac() {
   ekran.kapat?.();
   duyur('');
+  temaUygula(baglam.depo.kayit.ayar.gorunum);
   const [yol, no, adim] = location.hash.replace(/^#\/?/, '').split('/');
   const yer = YERLER.find((x) => x.yol === yol);
   const s = yer?.konu.seviyeler.find((x) => String(x.no) === no);
-  if (!yer) ekran = mahalle(kok, baglam);
+  if (yol === 'meydan') ekran = (no === 'tur' ? meydanTur : meydan)(kok, baglam);
+  else if (!yer) ekran = mahalle(kok, baglam);
   else if (yer.ek && no === yer.ek.yol) ekran = yer.ek.ac(kok, baglam);
   else if (s && s.no <= acikSeviye(baglam.depo.kayit, yer.konu.id) && !yer.konu.engel?.(baglam.depo.kayit, s)) ekran = (ADIM[adim] ?? seviye)(kok, baglam, yer, s);
   else ekran = dukkan(kok, baglam, yer);

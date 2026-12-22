@@ -88,10 +88,31 @@ Bu aşamada verilen kararlar:
 - 10'a bölmede sayılar 990'a kadar çıkar, sonuçlar kalansızdır. Öteki seviyelerde bölünen en çok 100'dür.
 - Tanınan yanlışlar: kalanın bölenden büyük olması, bölüm ile kalanın yer değiştirmesi, çıkarma ya da çarpma yapma, eldeyi unutma, onluk satırında 0'ı unutma, tek satırda kalma, fazla 0 silme.
 
-## Sıradaki: 5. aşama, onay bekliyor
+## 22 Aralık 2026: 5. aşama (Meydan, aralıklı tekrar, süsler, sesler, gece)
+
+- [x] Meydan: günün karışığı, beş konudan 10 soru
+- [x] Aralıklı tekrar: öğrenilen bilgi 1, 3, 7 ve 21 gün sonra yeniden sorulur, yanlışta başa döner
+- [x] Süsler: Meydan'ı bitirilen her gün için bir süs
+- [x] Sesler: doğru cevapta kısa tını, "Sesli oku" düğmesi, ana ekrandan kapatma
+- [x] Gece teması (bu aşamaya eklendi)
+- [ ] Gerçek telefonda Türkçe ses ve tını denenecek (yayından sonra)
+
+Kabul şartları: 10.000'den çok Meydan sorusu `npm test` ile; ekranlar 360, 820 ve 1920 px'te gündüz ve gece `npm run ekran` ile denendi. Denetim artık yazı-zemin karşıtlığını da ölçer (WCAG AA).
+
+Bu aşamada verilen kararlar:
+
+- Meydan'da 5 zorlanılan, 3 tekrar günü gelen, 2 son öğrenilen bilgi sorulur. Yetmezse boş yerler en az sorulan konudan dolar. Yeni çocukta her konudan 2 soru gelir.
+- Yeni açılan ama "Gör" ekranına hiç girilmemiş seviye Meydan'da sorulmaz (1. seviyeler hariç).
+- Meydan cevapları "öğrenildi" sayısına ve tekrar takvimine işler, seviye açmaya sayılmaz.
+- Günde bir süs gelir. Aynı gün yeniden oynanabilir. Gün kaçırınca sayı durur, silinmez. Ekranda son 24 süs görünür.
+- Tekrar günü gelmeden doğru bilmek takvimi değiştirmez. 21 günlük aralık yinelenir.
+- Yalnızca cihazdaki Türkçe ses kullanılır. İnternetten gelen Türkçe ses, metni dışarı gönderdiği için kullanılmaz; o cihazlarda düğme gizlenir.
+- Gece görünümü 19.00-06.00 arasında kendiliğinden gelir; ana ekrandan "gece" ya da "gündüz" seçilebilir.
+
+## Sıradaki: 6. aşama (Büyükler bölümü), onay bekliyor
 
 ## Açık kararlar
 
 - Uygulamanın adı ("Hesap Mahallesi" çalışma adı).
 - Kedinin adı. Çocuklara seçtirilebilir.
-- Gece teması (`TASARIM.md` bölüm 3) hiçbir aşamaya yazılmamış. Öneri: 5. aşama.
+- Konu ilerledikçe dükkânın canlanması (`TASARIM.md` bölüm 3: tente, tabela, çiçek) hiçbir aşamaya yazılmamış. Şimdilik dükkânın altında kaçıncı seviyede olunduğu yazıyor.

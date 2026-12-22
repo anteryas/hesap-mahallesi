@@ -16,7 +16,7 @@
 - [x] Mahalle ana ekranı. Fırın açık, diğer dükkânlar ve Meydan "Yakında".
 - [x] Fırın 1-4. seviyeler: Gör, Birlikte yap, Kendin yap ve çarpım tablosu
 - [x] Sınırların MEB sayfasından doğrulanması
-- [ ] Netlify'a ilk yayın
+- [ ] Netlify'a ilk yayın: ertelendi, Netlify kredisi yok (22 Aralık 2026). Gerçek telefonda deneme de yayını bekliyor.
 
 Kabul şartları:
 

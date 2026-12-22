@@ -15,7 +15,7 @@
 - [x] Soru motoru (`js/motor/`), testleriyle birlikte
 - [x] Mahalle ana ekranı. Fırın açık, diğer dükkânlar ve Meydan "Yakında".
 - [x] Fırın 1-4. seviyeler: Gör, Birlikte yap, Kendin yap ve çarpım tablosu
-- [ ] Çarpma sınırlarının MEB sayfasından doğrulanması
+- [x] Sınırların MEB sayfasından doğrulanması
 - [ ] Netlify'a ilk yayın
 
 Kabul şartları:
@@ -23,6 +23,8 @@ Kabul şartları:
 - Her seviye için 10.000 soru ve 144 saat okunuşu `npm test` ile denendi.
 - 360, 820 ve 1920 px'te bütün ekranlar `npm run ekran` ile denendi: yatay kaydırma yok, dokunma alanı en az 48 px, yazı en az 18 px.
 - Bağlantı kesikken açılış ve soru ekranı Chromium'da denendi. Gerçek telefonda uçak modu, yayından sonra denenecek.
+
+MEB doğrulaması (22 Aralık 2026, 3. sınıf 3. tema sayfası): çarpım tablosu 10 dâhil 10'a kadar; iki basamaklı × bir ve iki basamaklı; en çok üç basamaklı × bir basamaklı; 10 ve 100 ile kısa yol. Toplamlar 1000'den küçük, iki ya da üç sayıyla. İki basamaklı ÷ bir basamaklı, kalanlı ve kalansız; sonu 0 olanları 10'a bölme. `TASARIM.md` bölüm 4 ile uyuşuyor. Saat sayfası analog ve dijital okuma-yazmayı, saat-dakika-saniyeyi içeriyor; ayrıntısı 2. aşamada okunacak.
 
 Bu aşamada verilen kararlar:
 

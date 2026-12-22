@@ -1,0 +1,10 @@
+{
+  "name": "hesap-mahallesi",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "surum": "node tools/surum.mjs",
+    "ekran": "node tools/ekran.mjs"
+  }
+}

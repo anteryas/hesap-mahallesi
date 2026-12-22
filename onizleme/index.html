@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hesap Mahallesi</title>
+<meta name="claude:search" content="Çocuklar için Türkçe matematik mahallesi önizlemesi. Kil maket görünümlü manav, bakkal, fırın, pastane ve saat kulesi olan bir sokak; fırına girince çarpım tablosu alıştırması açılır, turlar bitince mahalleye süs eklenir. Rehber turuncu tekir bir kedi. Educational math game for kids.">
+<style>
+:root{color-scheme:light;--bg:#ffd02e;--ink:#1b1542;--card:#fff;--blue:#2c46f0;--on:#fff;--soft:#fff0b3;--ok:#0b7a43;--bad:#c4203a;--walk:#f4ead2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.4 'Trebuchet MS','Segoe UI',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--soft);border:0;border-radius:14px;min-height:48px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button[aria-pressed=true],.go{background:var(--blue);color:var(--on)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#sokak{max-width:760px;margin:auto;padding:14px 14px 30px}
+.ust{display:flex;align-items:flex-end;gap:10px}
+.ust img{width:88px;flex:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.18))}
+.ust .kedi{animation:nefes 3s ease-in-out infinite;transform-origin:bottom center}
+@keyframes nefes{50%{transform:scale(1.03,.98)}}
+.balon{background:var(--card);border-radius:20px 20px 20px 4px;padding:12px 16px;margin-bottom:46px;font-size:18px;box-shadow:0 3px 0 rgba(27,21,66,.12)}
+h1{font-size:34px;line-height:1.05;margin:0 0 4px}
+.seri{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+.seri span{background:var(--card);border-radius:999px;padding:4px 12px;font-size:15px}
+.cadde{position:relative;margin-top:14px;background:var(--walk);border-radius:28px;padding:16px 10px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;box-shadow:inset 0 -10px 0 #e8dcc0}
+@media(min-width:620px){.cadde{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dukkan{background:none;padding:4px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:20px;min-height:0}
+.dukkan img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 8px 5px rgba(60,40,10,.22));transition:transform .15s}
+.dukkan:active img,.dukkan:hover img{transform:translateY(-4px) scale(1.03)}
+.dukkan b{font-size:19px}.dukkan small{font-weight:600;font-size:14px;opacity:.75}
+.dukkan.kapali img{filter:grayscale(.35) drop-shadow(0 8px 5px rgba(60,40,10,.18));opacity:.85}
+.etiket{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:1px 10px;font-size:13px}
+.susler{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:4px;margin-top:14px;min-height:30px}
+.susler img{height:70px;filter:drop-shadow(0 5px 3px rgba(60,40,10,.2));animation:gel .5s ease-out}
+.susler .ucan{height:80px;animation:gel .5s ease-out,uc 4s ease-in-out infinite}
+@keyframes gel{from{transform:scale(.2);opacity:0}}
+@keyframes uc{50%{transform:translateY(-8px) rotate(4deg)}}
+.not{font-size:14px;opacity:.75;text-align:center;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:12px 18px;max-width:90vw;text-align:center;z-index:9}
+</style>
+<main id="sokak">
+  <div class="ust"><img class="kedi" src="../assets/img/kedi.webp" alt="Mahallenin kedisi"><div class="balon" id="selam">Merhaba! Bugün hangi dükkâna gidelim?</div></div>
+  <h1>Hesap Mahallesi</h1>
+  <div class="seri" id="seri"></div>
+  <div class="cadde" id="cadde"></div>
+  <div class="susler" id="susler" aria-label="Kazandığın mahalle süsleri"></div>
+  <p class="not">Önizleme sürümü: şimdilik Fırın (çarpma) ve Meydan açık. Her tur bitince mahalleye bir süs gelir.</p>
+</main>
+
+<style>
+#oyun{max-width:480px;margin:auto;padding:12px 16px 40px}
+.bas{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bas img{height:64px;filter:drop-shadow(0 4px 3px rgba(0,0,0,.2))}
+.bas h2{font-size:26px;margin:0;flex:1}
+.card{background:var(--card);border-radius:24px;padding:18px}
+nav{display:flex;gap:8px;margin-bottom:12px}nav button{flex:1;background:var(--card)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0}.five button{font-size:22px;padding:0}
+.go{width:100%;font-size:22px;min-height:58px;margin-top:14px}
+h3{font-size:22px;line-height:1.15;margin:0 0 8px}p{margin:6px 0}
+.q{font-size:clamp(46px,15vw,72px);font-weight:800;line-height:1.1;text-align:center;white-space:nowrap;margin:6px 0}
+.q.s{font-size:clamp(36px,12vw,58px)}
+.ans{display:inline-block;min-width:1.25em;border-bottom:6px solid var(--blue)}
+.bar{display:flex;gap:5px}.bar i{flex:1;height:12px;border-radius:6px;background:var(--soft)}.bar .y{background:var(--ok)}.bar .n{background:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.pad button{font-size:26px;min-height:56px}
+.dots{display:grid;gap:4px;justify-content:center;margin:10px auto}.dots i{width:17px;height:17px;border-radius:50%;background:#e9a23b;box-shadow:inset -2px -2px 0 rgba(0,0,0,.15)}
+.msg{font-size:20px;font-weight:700;text-align:center;min-height:28px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.tip{background:var(--soft);border-radius:14px;padding:10px 14px}
+.tb button{display:flex;justify-content:space-between;width:100%;font-size:22px;margin-top:6px;padding:4px 18px}
+.map{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;font-size:13px;text-align:center}
+.map span{aspect-ratio:1;display:grid;place-items:center;border-radius:5px;background:var(--soft)}.map .h{background:none;font-weight:800}
+.map .k{background:var(--ok);color:#fff}.map .w{background:var(--bad);color:#fff}.map .l{background:var(--blue);color:#fff}
+.big{font-size:64px;font-weight:800;line-height:1;text-align:center;margin:6px 0}
+.odul{display:block;margin:8px auto;height:110px;animation:gel .6s ease-out}
+</style>
+<div id="oyun" hidden>
+  <div class="bas"><img id="oyunResim" src="../assets/img/firin.webp" alt=""><h2 id="oyunAd">Fırın</h2><button id="geri">Mahalle</button></div>
+  <nav id="nav"><button data-v="soru">Sorular</button><button data-v="tablo">Tablo</button><button data-v="harita">Haritam</button></nav>
+  <section class="card" id="view" aria-live="polite"></section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),V=$('#view'),R=[1,2,3,4,5,6,7,8,9,10];
+const DUK=[
+ {id:'firin',ad:'Fırın',konu:'Çarpma',acik:1},
+ {id:'meydan',ad:'Meydan',konu:'Günün karışığı',acik:1,img:'simitci'},
+ {id:'manav',ad:'Manav',konu:'Toplama'},
+ {id:'bakkal',ad:'Bakkal',konu:'Çıkarma'},
+ {id:'pastane',ad:'Pastane',konu:'Bölme'},
+ {id:'saat',ad:'Saat kulesi',konu:'Saat okuma'}];
+const SUS=['saksi','bank','lamba','kusevi','ucurtma'];
+const SUSAD={saksi:'Saksı',bank:'Bank',lamba:'Sokak lambası',kusevi:'Kuş evi',simitci:'Simitçi',ucurtma:'Uçurtma'};
+let D={lv:{},sel:[2,5,10],mode:'yaz',tur:0,gun:'',seri:0};
+try{const d=JSON.parse(localStorage.getItem('hesapmahallesi1')||localStorage.getItem('carpim1'));if(d&&d.lv)D={...D,...d}}catch(e){}
+const save=()=>{try{localStorage.setItem('hesapmahallesi1',JSON.stringify(D))}catch(e){}};
+const bugun=()=>{const t=new Date();return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate()};
+let S={v:'soru',g:null,t:2,open:[],ask:false,yer:'sokak',duk:'firin'};
+const key=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b),lv=(a,b)=>D.lv[key(a,b)]||0;
+const TIP={1:'1 ile çarpınca sayı hiç değişmez.',2:'Sayının iki katını al: sayıyı kendisiyle topla.',3:'İki katını bul, bir tane daha ekle.',4:'İki katını al, sonra çıkanın da iki katını al.',5:'10 katını bul, yarısını al. Sonu hep 0 ya da 5 olur.',6:'5 katını bul, bir tane daha ekle.',7:'5 katı ile 2 katını topla.',8:'Üç kere iki katını al.',9:'10 katını bul, bir tane çıkar.',10:'Sayının sonuna 0 koy.'};
+const HOW={1:n=>`1 tane ${n}, yine ${n}`,2:n=>`${n} + ${n} = ${2*n}`,3:n=>`2 × ${n} = ${2*n}, bir ${n} daha: ${2*n} + ${n} = ${3*n}`,4:n=>`${n} + ${n} = ${2*n}, sonra ${2*n} + ${2*n} = ${4*n}`,5:n=>`10 × ${n} = ${10*n}, yarısı ${5*n}`,6:n=>`5 × ${n} = ${5*n}, bir ${n} daha: ${5*n} + ${n} = ${6*n}`,7:n=>`5 × ${n} = ${5*n} ve 2 × ${n} = ${2*n}, toplamı ${7*n}`,8:n=>`İkiye katla: ${n}, ${2*n}, ${4*n}, ${8*n}`,9:n=>`10 × ${n} = ${10*n}, bir ${n} çıkar: ${10*n} − ${n} = ${9*n}`,10:n=>`${n} sayısının sonuna 0 koy: ${10*n}`};
+const how=(a,b)=>{const t=[10,1,2,5,9,4,3,6,8,7].find(x=>x===a||x===b);return HOW[t](t===a?b:a)};
+const dots=(a,b)=>`<div class="dots" style="grid-template-columns:repeat(${b},17px)">${'<i></i>'.repeat(a*b)}</div><p style="text-align:center">${a} tepsi, her tepside ${b} simit</p>`;
+
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+function sokak(){
+  $('#cadde').innerHTML=DUK.map(d=>`<button class="dukkan ${d.acik?'':'kapali'}" data-d="${d.id}"><img src="../assets/img/${d.img||d.id}.webp" alt=""><b>${d.ad}</b><small>${d.konu}</small>${d.acik?'':'<span class="etiket">Yakında</span>'}</button>`).join('');
+  const n=Math.min(D.tur,SUS.length*2),list=Array.from({length:n},(_,i)=>SUS[i%SUS.length]);
+  $('#susler').innerHTML=list.map(s=>`<img src="../assets/img/${s}.webp" alt="${SUSAD[s]}" class="${s==='ucurtma'?'ucan':''}">`).join('');
+  $('#seri').innerHTML=`<span>Bitirilen tur: ${D.tur}</span><span>Üst üste gün: ${D.seri}</span>`;
+  const h=new Date().getHours();
+  $('#selam').textContent=D.tur?`Tekrar hoş geldin! ${D.tur<SUS.length*2?'Bir tur daha bitir, mahalleye yeni bir süs gelsin.':'Mahalle çok güzelleşti!'}`:(h<12?'Günaydın! ':h<18?'Merhaba! ':'İyi akşamlar! ')+'Fırına uğrayıp çarpım çalışalım mı?';
+}
+function git(yer,duk){S.yer=yer;if(duk)S.duk=duk;$('#sokak').hidden=yer!=='sokak';$('#oyun').hidden=yer!=='oyun';
+  if(yer==='oyun'){const m=S.duk==='meydan';$('#oyunAd').textContent=m?'Meydan: günün karışığı':'Fırın: çarpma';$('#oyunResim').src='../assets/img/'+(m?'simitci':'firin')+'.webp';$('#nav').hidden=m;if(m){S.v='soru';if(!S.g)start(null,true)}draw()}else sokak();scrollTo(0,0)}
+
+function start(only,karisik){
+  let pool=[];const seen=new Set(),sel=karisik?R.filter(n=>n>1):D.sel;
+  if(only)pool=only.map(([a,b])=>({a,b,w:1}));
+  else for(const t of sel)for(const n of R){const k=key(t,n);if(seen.has(k))continue;seen.add(k);
+    const l=lv(t,n);pool.push({a:t,b:n,w:(l<0?8:[4,3,2,1][l])*(n===1||t===1||n===10||t===10?.35:1)})}
+  const list=[];
+  while(list.length<10&&pool.length){let r=Math.random()*pool.reduce((s,p)=>s+p.w,0),i=0;
+    while(i<pool.length-1&&(r-=pool[i].w)>0)i++;
+    const p=pool.splice(i,1)[0];list.push(Math.random()<.5?[p.a,p.b]:[p.b,p.a])}
+  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+  S.g={list,total:list.length,marks:[],wrong:[],in:'',st:'q',hint:false};draw();
+}
+function bitti(){const g=S.g;if(g.odul!==undefined)return;
+  const b=bugun();if(D.gun!==b){const y=new Date();y.setDate(y.getDate()-1);const dun=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();D.seri=D.gun===dun?D.seri+1:1;D.gun=b}
+  g.odul=D.tur<SUS.length*2?SUS[D.tur%SUS.length]:null;D.tur++;save()}
+function answer(ok){
+  const g=S.g,[a,b,rep]=g.list[0],k=key(a,b);
+  if(ok){if(!rep){D.lv[k]=g.hint?Math.max(0,lv(a,b)):Math.min(3,Math.max(0,lv(a,b))+1);g.marks.push(1)}g.st='ok'}
+  else{D.lv[k]=-1;if(!rep){g.marks.push(0);g.wrong.push([a,b])}g.st='bad'}
+  save();draw();
+  if(ok)setTimeout(()=>{if(S.g===g&&g.st==='ok')next()},750);
+}
+function next(){const g=S.g,c=g.list.shift();
+  if(g.st==='bad')g.list.splice(Math.min(2,g.list.length),0,[c[0],c[1],1]);
+  g.in='';g.hint=false;g.st=g.list.length?'q':'end';if(g.st==='end')bitti();draw()}
+function type(x){const g=S.g;if(!g||g.st!=='q'||D.mode!=='yaz')return;
+  if(x==='sil')g.in=g.in.slice(0,-1);
+  else if(x==='tamam'){if(g.in)return answer(+g.in===g.list[0][0]*g.list[0][1]);return}
+  else if(g.in.length<3)g.in+=x;
+  const e=$('.ans');if(e)e.textContent=g.in||'\u00a0'}
+
+function soru(){
+  const g=S.g;
+  if(!g)return `<h3>Hangi sayılara çalışalım?</h3><div class="five">${R.map(n=>`<button data-a="sel" data-n="${n}" aria-pressed="${D.sel.includes(n)}">${n}</button>`).join('')}</div>
+  <div class="row"><button data-a="preset" data-n="2,5,10">Kolaylar</button><button data-a="preset" data-n="6,7,8,9">Zorlar</button><button data-a="preset" data-n="${R}">Hepsi</button></div>
+  <h3 style="margin-top:18px">Nasıl oynayalım?</h3><div class="row"><button data-a="mode" data-n="yaz" aria-pressed="${D.mode==='yaz'}">Kendim yazarım</button><button data-a="mode" data-n="soz" aria-pressed="${D.mode==='soz'}">Büyüğüm sorsun</button></div>
+  <button class="go" data-a="start" ${D.sel.length?'':'disabled'}>${D.sel.length?'10 karışık soru başlat':'Önce bir sayı seç'}</button>`;
+  if(g.st==='end'){const s=g.marks.filter(x=>x).length;
+    return `<h3 style="text-align:center">${s===g.total?'Hepsi doğru, harikasın!':s>=g.total*.7?'Çok iyi gidiyorsun!':'Güzel çalıştın, biraz daha tekrar edelim.'}</h3><div class="big">${s} / ${g.total}</div><p style="text-align:center">ilk denemede doğru</p>
+    ${g.odul?`<div class="tip" style="text-align:center"><b>Mahalleye yeni süs: ${SUSAD[g.odul]}!</b><img class="odul" src="../assets/img/${g.odul}.webp" alt=""></div>`:''}
+    ${g.wrong.length?`<div class="tip" style="margin-top:8px"><b>Tekrar edilecekler</b><br>${g.wrong.map(([a,b])=>`${a} × ${b} = ${a*b}`).join('<br>')}</div><button class="go" data-a="again">Sadece bunları sor</button>`:''}
+    <button class="go" data-a="${S.duk==='meydan'?'meydan':'start'}">Yeni 10 soru</button><button style="width:100%;margin-top:8px" data-a="eve">Mahalleye dön</button>`}
+  const [a,b,rep]=g.list[0],p=a*b,show=g.st!=='q';
+  let h=`<div class="bar">${Array.from({length:g.total},(_,i)=>`<i class="${g.marks[i]===1?'y':g.marks[i]===0?'n':''}"></i>`).join('')}</div>
+  <div class="q ${p>99||a===10||b===10?'s':''}">${a} × ${b} = <span class="ans">${show?p:g.in||'&nbsp;'}</span></div>
+  <div class="msg ${g.st}">${g.st==='ok'?'Doğru!':g.st==='bad'?(D.mode==='yaz'?`${g.in} değil, cevap ${p}`:`Cevap ${p}`):rep?'Bunu bir daha deneyelim':''}</div>`;
+  if(g.st==='bad')return h+dots(a,b)+`<p class="tip">${how(a,b)}</p><button class="go" data-a="next">Anladım, devam</button>`;
+  if(g.st==='q'&&g.hint)h+=dots(a,b);
+  if(D.mode==='yaz')h+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="type" data-n="${n}">${n}</button>`).join('')}<button data-a="type" data-n="sil" style="font-size:20px">Sil</button><button data-a="type" data-n="0">0</button><button class="go" style="margin:0;font-size:20px" data-a="type" data-n="tamam">Tamam</button></div>`;
+  else if(g.st==='q')h+=g.seen?`<p class="msg">Cevap: ${p}</p><div class="row"><button data-a="no">Bilemedi</button><button data-a="yes" aria-pressed="true">Bildi</button></div>`:`<button class="go" data-a="reveal">Cevabı göster</button>`;
+  return h+`<div class="row" style="margin-top:10px"><button data-a="hint">${g.hint?'İpucunu gizle':'İpucu'}</button><button data-a="quit">Bitir</button></div>`;
+}
+const tablo=()=>`<div class="five" style="margin-top:0">${R.map(n=>`<button data-a="t" data-n="${n}" aria-pressed="${S.t===n}">${n}</button>`).join('')}</div>
+<p class="tip"><b>Püf noktası:</b> ${TIP[S.t]}</p><div class="row" style="margin-top:8px"><button data-a="all">${S.open.length===10?'Cevapları gizle':'Cevapları göster'}</button></div>
+<div class="tb">${R.map(n=>`<button data-a="o" data-n="${n}"><span>${S.t} × ${n}</span><span>${S.open.includes(n)?S.t*n:'?'}</span></button>`).join('')}</div>`;
+function harita(){let k=0;for(const a of R)for(const b of R)if(a<=b&&lv(a,b)===3)k++;
+  return `<h3>55 çarpımın ${k} tanesi tamam</h3><p>Bir çarpımı üst üste 3 kez bilince yeşil olur. 7 × 8 ile 8 × 7 aynı sayılır.</p>
+  <div class="map"><span class="h">×</span>${R.map(n=>`<span class="h">${n}</span>`).join('')}${R.map(a=>`<span class="h">${a}</span>`+R.map(b=>{const l=lv(a,b);return `<span class="${l===3?'k':l<0?'w':l?'l':''}">${a*b}</span>`}).join('')).join('')}</div>
+  <p><b class="ok">Yeşil</b>: öğrendim. <b style="color:var(--blue)">Mavi</b>: öğreniyorum. <b class="bad">Kırmızı</b>: tekrar etmeliyim.</p>
+  <div class="row">${S.ask?'<button data-a="wipe">Evet, sıfırla</button><button data-a="ask">Vazgeç</button>':'<button data-a="ask">Haritayı sıfırla</button>'}</div>`}
+function draw(){if(S.yer!=='oyun')return;V.innerHTML={soru,tablo,harita}[S.v]();document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.v))}
+const A={
+  sel:n=>{n=+n;D.sel=D.sel.includes(n)?D.sel.filter(x=>x!==n):[...D.sel,n];save();draw()},
+  preset:n=>{D.sel=n.split(',').map(Number);save();draw()},mode:n=>{D.mode=n;save();draw()},
+  start:()=>start(),meydan:()=>start(null,true),again:()=>start(S.g.wrong),quit:()=>{S.g=null;S.duk==='meydan'?git('sokak'):draw()},next:()=>next(),type,
+  eve:()=>{S.g=null;git('sokak')},
+  hint:()=>{S.g.hint=!S.g.hint;draw()},reveal:()=>{S.g.seen=true;draw()},
+  yes:()=>{S.g.seen=false;answer(true)},no:()=>{S.g.seen=false;answer(false)},
+  t:n=>{S.t=+n;S.open=[];draw()},o:n=>{n=+n;S.open=S.open.includes(n)?S.open.filter(x=>x!==n):[...S.open,n];draw()},
+  all:()=>{S.open=S.open.length===10?[]:[...R];draw()},ask:()=>{S.ask=!S.ask;draw()},wipe:()=>{D.lv={};S.ask=false;save();draw()}};
+V.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.n)});
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.v=b.dataset.v;S.ask=false;draw()}});
+$('#cadde').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=DUK.find(x=>x.id===b.dataset.d);
+  if(d.acik){S.g=null;S.v='soru';git('oyun',d.id)}else toast(`${d.ad} yakında açılıyor! Şimdilik Fırın'a uğra.`)});
+$('#geri').addEventListener('click',()=>{S.g=null;git('sokak')});
+addEventListener('keydown',e=>{if(S.yer!=='oyun'||S.v!=='soru'||!S.g)return;
+  if(/^\d$/.test(e.key))type(e.key);else if(e.key==='Backspace')type('sil');
+  else if(e.key==='Enter'&&D.mode==='yaz'&&S.g.st!=='end'){e.preventDefault();S.g.st==='bad'?next():type('tamam')}});
+const boot=d=>{if(d&&d.yer)S=d;git(S.yer);if(S.g&&S.g.st==='ok')next()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

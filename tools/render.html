@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const S=768,r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+r.setSize(S,S);r.setClearColor(0,0);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.15;
+r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(r.domElement);
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
+window.go=async(name,az=65,el=22)=>{
+  const g=await L.loadAsync('glb/'+name+'.glb');const sc=new THREE.Scene();
+  sc.add(new THREE.HemisphereLight(0xfff4e0,0x8a7a60,1.4));
+  const d=new THREE.DirectionalLight(0xfff0d8,2.2);d.position.set(-3,5,4);sc.add(d);
+  const f=new THREE.DirectionalLight(0xdde6ff,0.5);f.position.set(3,2,3);sc.add(f);
+  const m=g.scene;sc.add(m);
+  const b=new THREE.Box3().setFromObject(m),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());
+  m.position.sub(c);
+  const R=s.length()/2,cam=new THREE.PerspectiveCamera(30,1,0.01,100),dist=R/Math.sin(THREE.MathUtils.degToRad(15))*1.02;
+  const a=THREE.MathUtils.degToRad(az),e=THREE.MathUtils.degToRad(el);
+  cam.position.set(dist*Math.cos(e)*Math.sin(a),dist*Math.sin(e),dist*Math.cos(e)*Math.cos(a));cam.lookAt(0,0,0);
+  r.render(sc,cam);return r.domElement.toDataURL('image/png');
+};
+window.ready=true;
+</script></body></html>

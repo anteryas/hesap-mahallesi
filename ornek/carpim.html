@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Çarpım tablosu</title>
+<meta name="claude:search" content="Türkçe çarpım tablosu alıştırması. Çocuk 1-10 arası sayıları seçer, 10 karışık soruyu tuş takımıyla yanıtlar ya da bir büyük soruları sözlü sorar. Yanlışlar tekrar gelir, toplarla ve püf noktasıyla anlatılır. Sarı zeminli, büyük rakamlı, telefona uygun bir oyun; öğrenilenleri gösteren harita içerir. Times table quiz.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd02e,#1b1542);--ink:light-dark(#1b1542,#fff6d6);--card:light-dark(#fff,#2b2360);--blue:light-dark(#2c46f0,#ffd02e);--on:light-dark(#fff,#1b1542);--soft:light-dark(#fff0b3,#3b3279);--ok:light-dark(#0b7a43,#5fe09a);--bad:light-dark(#c4203a,#ff9aa8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 'Baloo 2','Trebuchet MS',sans-serif;overflow-x:clip}
+main{max-width:480px;margin:auto;padding:12px 16px 40px}
+h1{font-size:32px;line-height:1.05;margin:4px 0 10px}h2{font-size:24px;line-height:1.15;margin:0 0 8px}p{margin:6px 0}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--soft);border:0;border-radius:14px;min-height:46px;padding:6px 12px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button[aria-pressed=true],.go{background:var(--blue);color:var(--on)}
+.go{width:100%;font-size:22px;min-height:58px;margin-top:14px}
+.card{background:var(--card);border-radius:24px;padding:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0}.five button{font-size:22px;padding:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+nav{display:flex;gap:8px;margin-bottom:12px}nav button{flex:1;background:var(--card)}
+.q{font-size:clamp(46px,15vw,72px);font-weight:800;line-height:1.1;text-align:center;white-space:nowrap;margin:6px 0}
+.q.s{font-size:clamp(36px,12vw,58px)}
+.ans{display:inline-block;min-width:1.25em;border-bottom:6px solid var(--blue)}
+.bar{display:flex;gap:5px}.bar i{flex:1;height:12px;border-radius:6px;background:var(--soft)}.bar .y{background:var(--ok)}.bar .n{background:var(--bad)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.pad button{font-size:26px;min-height:56px}
+.dots{display:grid;gap:4px;justify-content:center;margin:10px auto}.dots i{width:17px;height:17px;border-radius:50%;background:var(--blue)}
+.msg{font-size:20px;font-weight:700;text-align:center;min-height:28px}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.tip{background:var(--soft);border-radius:14px;padding:10px 14px}
+.tb button{display:flex;justify-content:space-between;width:100%;font-size:22px;margin-top:6px;padding:4px 18px}
+.map{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;font-size:13px;text-align:center}
+.map span{aspect-ratio:1;display:grid;place-items:center;border-radius:5px;background:var(--soft)}.map .h{background:none;font-weight:800}
+.map .k{background:var(--ok);color:var(--on)}.map .w{background:var(--bad);color:var(--on)}.map .l{background:var(--blue);color:var(--on)}
+.big{font-size:64px;font-weight:800;line-height:1;text-align:center;margin:6px 0}
+</style>
+<h1>Çarpım tablosu</h1>
+<nav id="nav"><button data-v="soru">Sorular</button><button data-v="tablo">Tablo</button><button data-v="harita">Haritam</button></nav>
+<section class="card" id="view" aria-live="polite"></section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),V=$('#view'),R=[1,2,3,4,5,6,7,8,9,10];
+let D={lv:{},sel:[2,5,10],mode:'yaz'};
+try{const d=JSON.parse(localStorage.getItem('carpim1'));if(d&&d.lv&&Array.isArray(d.sel))D={...D,...d}}catch(e){}
+const save=()=>{try{localStorage.setItem('carpim1',JSON.stringify(D))}catch(e){}};
+let S={v:'soru',g:null,t:2,open:[],ask:false};
+const key=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b),lv=(a,b)=>D.lv[key(a,b)]||0;
+const TIP={1:'1 ile çarpınca sayı hiç değişmez.',2:'Sayının iki katını al: sayıyı kendisiyle topla.',3:'İki katını bul, bir tane daha ekle.',4:'İki katını al, sonra çıkanın da iki katını al.',5:'10 katını bul, yarısını al. Sonu hep 0 ya da 5 olur.',6:'5 katını bul, bir tane daha ekle.',7:'5 katı ile 2 katını topla.',8:'Üç kere iki katını al.',9:'10 katını bul, bir tane çıkar.',10:'Sayının sonuna 0 koy.'};
+const HOW={1:n=>`1 tane ${n}, yine ${n}`,2:n=>`${n} + ${n} = ${2*n}`,3:n=>`2 × ${n} = ${2*n}, bir ${n} daha: ${2*n} + ${n} = ${3*n}`,4:n=>`${n} + ${n} = ${2*n}, sonra ${2*n} + ${2*n} = ${4*n}`,5:n=>`10 × ${n} = ${10*n}, yarısı ${5*n}`,6:n=>`5 × ${n} = ${5*n}, bir ${n} daha: ${5*n} + ${n} = ${6*n}`,7:n=>`5 × ${n} = ${5*n} ve 2 × ${n} = ${2*n}, toplamı ${7*n}`,8:n=>`İkiye katla: ${n}, ${2*n}, ${4*n}, ${8*n}`,9:n=>`10 × ${n} = ${10*n}, bir ${n} çıkar: ${10*n} − ${n} = ${9*n}`,10:n=>`${n} sayısının sonuna 0 koy: ${10*n}`};
+const how=(a,b)=>{const t=[10,1,2,5,9,4,3,6,8,7].find(x=>x===a||x===b);return HOW[t](t===a?b:a)};
+const dots=(a,b)=>`<div class="dots" style="grid-template-columns:repeat(${b},17px)">${'<i></i>'.repeat(a*b)}</div><p style="text-align:center">${a} sıra, her sırada ${b} top</p>`;
+
+function start(only){
+  let pool=[];const seen=new Set();
+  if(only)pool=only.map(([a,b])=>({a,b,w:1}));
+  else for(const t of D.sel)for(const n of R){const k=key(t,n);if(seen.has(k))continue;seen.add(k);
+    const l=lv(t,n);pool.push({a:t,b:n,w:(l<0?8:[4,3,2,1][l])*(n===1||t===1||n===10||t===10?.35:1)})}
+  const list=[];
+  while(list.length<10&&pool.length){let r=Math.random()*pool.reduce((s,p)=>s+p.w,0),i=0;
+    while(i<pool.length-1&&(r-=pool[i].w)>0)i++;
+    const p=pool.splice(i,1)[0];list.push(Math.random()<.5?[p.a,p.b]:[p.b,p.a])}
+  // Ağırlıklı seçim zorları öne yığar, o yüzden sırayı karıştır
+  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+  S.g={list,total:list.length,marks:[],wrong:[],in:'',st:'q',hint:false};draw();
+}
+function answer(ok){
+  const g=S.g,[a,b,rep]=g.list[0],k=key(a,b);
+  if(ok){if(!rep){D.lv[k]=g.hint?Math.max(0,lv(a,b)):Math.min(3,Math.max(0,lv(a,b))+1);g.marks.push(1)}g.st='ok'}
+  else{D.lv[k]=-1;if(!rep){g.marks.push(0);g.wrong.push([a,b])}g.st='bad'}
+  save();draw();
+  if(ok)setTimeout(()=>{if(S.g===g&&g.st==='ok')next()},750);
+}
+function next(){const g=S.g,c=g.list.shift();
+  if(g.st==='bad')g.list.splice(Math.min(2,g.list.length),0,[c[0],c[1],1]);
+  g.in='';g.hint=false;g.st=g.list.length?'q':'end';draw()}
+function type(x){const g=S.g;if(!g||g.st!=='q'||D.mode!=='yaz')return;
+  if(x==='sil')g.in=g.in.slice(0,-1);
+  else if(x==='tamam'){if(g.in)return answer(+g.in===g.list[0][0]*g.list[0][1]);return}
+  else if(g.in.length<3)g.in+=x;
+  const e=$('.ans');if(e)e.textContent=g.in||' '}
+
+function soru(){
+  const g=S.g;
+  if(!g)return `<h2>Hangi sayılara çalışalım?</h2><div class="five">${R.map(n=>`<button data-a="sel" data-n="${n}" aria-pressed="${D.sel.includes(n)}">${n}</button>`).join('')}</div>
+  <div class="row"><button data-a="preset" data-n="2,5,10">Kolaylar</button><button data-a="preset" data-n="6,7,8,9">Zorlar</button><button data-a="preset" data-n="${R}">Hepsi</button></div>
+  <h2 style="margin-top:18px">Nasıl oynayalım?</h2><div class="row"><button data-a="mode" data-n="yaz" aria-pressed="${D.mode==='yaz'}">Kendim yazarım</button><button data-a="mode" data-n="soz" aria-pressed="${D.mode==='soz'}">Büyüğüm sorsun</button></div>
+  <button class="go" data-a="start" ${D.sel.length?'':'disabled'}>${D.sel.length?'10 karışık soru başlat':'Önce bir sayı seç'}</button>`;
+  if(g.st==='end'){const s=g.marks.filter(x=>x).length;
+    return `<h2 style="text-align:center">${s===g.total?'Hepsi doğru, harikasın!':s>=g.total*.7?'Çok iyi gidiyorsun!':'Güzel çalıştın, biraz daha tekrar edelim.'}</h2><div class="big">${s} / ${g.total}</div><p style="text-align:center">ilk denemede doğru</p>
+    ${g.wrong.length?`<div class="tip"><b>Tekrar edilecekler</b><br>${g.wrong.map(([a,b])=>`${a} × ${b} = ${a*b}`).join('<br>')}</div><button class="go" data-a="again">Sadece bunları sor</button>`:''}
+    <button class="go" data-a="start">Yeni 10 soru</button><button style="width:100%;margin-top:8px" data-a="quit">Sayıları değiştir</button>`}
+  const [a,b,rep]=g.list[0],p=a*b,show=g.st!=='q';
+  let h=`<div class="bar">${Array.from({length:g.total},(_,i)=>`<i class="${g.marks[i]===1?'y':g.marks[i]===0?'n':''}"></i>`).join('')}</div>
+  <div class="q ${a*b>99||a===10||b===10?"s":""}">${a} × ${b} = <span class="ans">${show?p:g.in||'&nbsp;'}</span></div>
+  <div class="msg ${g.st}">${g.st==='ok'?'Doğru!':g.st==='bad'?(D.mode==='yaz'?`${g.in} değil, cevap ${p}`:`Cevap ${p}`):rep?'Bunu bir daha deneyelim':''}</div>`;
+  if(g.st==='bad')return h+dots(a,b)+`<p class="tip">${how(a,b)}</p><button class="go" data-a="next">Anladım, devam</button>`;
+  if(g.st==='q'&&g.hint)h+=dots(a,b);
+  if(D.mode==='yaz')h+=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="type" data-n="${n}">${n}</button>`).join('')}<button data-a="type" data-n="sil" style="font-size:20px">Sil</button><button data-a="type" data-n="0">0</button><button class="go" style="margin:0;font-size:20px" data-a="type" data-n="tamam">Tamam</button></div>`;
+  else if(g.st==='q')h+=g.seen?`<p class="msg">Cevap: ${p}</p><div class="row"><button data-a="no">Bilemedi</button><button data-a="yes" aria-pressed="true">Bildi</button></div>`:`<button class="go" data-a="reveal">Cevabı göster</button>`;
+  return h+`<div class="row" style="margin-top:10px"><button data-a="hint">${g.hint?'İpucunu gizle':'İpucu'}</button><button data-a="quit">Bitir</button></div>`;
+}
+const tablo=()=>`<div class="five" style="margin-top:0">${R.map(n=>`<button data-a="t" data-n="${n}" aria-pressed="${S.t===n}">${n}</button>`).join('')}</div>
+<p class="tip"><b>Püf noktası:</b> ${TIP[S.t]}</p><div class="row" style="margin-top:8px"><button data-a="all">${S.open.length===10?'Cevapları gizle':'Cevapları göster'}</button></div>
+<div class="tb">${R.map(n=>`<button data-a="o" data-n="${n}"><span>${S.t} × ${n}</span><span>${S.open.includes(n)?S.t*n:'?'}</span></button>`).join('')}</div>`;
+function harita(){let k=0;for(const a of R)for(const b of R)if(a<=b&&lv(a,b)===3)k++;
+  return `<h2>55 çarpımın ${k} tanesi tamam</h2><p>Bir çarpımı üst üste 3 kez bilince yeşil olur. 7 × 8 ile 8 × 7 aynı sayılır.</p>
+  <div class="map"><span class="h">×</span>${R.map(n=>`<span class="h">${n}</span>`).join('')}${R.map(a=>`<span class="h">${a}</span>`+R.map(b=>{const l=lv(a,b);return `<span class="${l===3?'k':l<0?'w':l?'l':''}">${a*b}</span>`}).join('')).join('')}</div>
+  <p><b class="ok">Yeşil</b>: öğrendim. <b style="color:var(--blue)">${matchMedia('(prefers-color-scheme:dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark'?'Sarı':'Mavi'}</b>: öğreniyorum. <b class="bad">Kırmızı</b>: tekrar etmeliyim.</p>
+  <div class="row">${S.ask?'<button data-a="wipe">Evet, sıfırla</button><button data-a="ask">Vazgeç</button>':'<button data-a="ask">Haritayı sıfırla</button>'}</div>`}
+function draw(){V.innerHTML={soru,tablo,harita}[S.v]();document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.v))}
+const A={
+  sel:n=>{n=+n;D.sel=D.sel.includes(n)?D.sel.filter(x=>x!==n):[...D.sel,n];save();draw()},
+  preset:n=>{D.sel=n.split(',').map(Number);save();draw()},mode:n=>{D.mode=n;save();draw()},
+  start:()=>start(),again:()=>start(S.g.wrong),quit:()=>{S.g=null;draw()},next:()=>next(),type,
+  hint:()=>{S.g.hint=!S.g.hint;draw()},reveal:()=>{S.g.seen=true;draw()},
+  yes:()=>{S.g.seen=false;answer(true)},no:()=>{S.g.seen=false;answer(false)},
+  t:n=>{S.t=+n;S.open=[];draw()},o:n=>{n=+n;S.open=S.open.includes(n)?S.open.filter(x=>x!==n):[...S.open,n];draw()},
+  all:()=>{S.open=S.open.length===10?[]:[...R];draw()},ask:()=>{S.ask=!S.ask;draw()},wipe:()=>{D.lv={};S.ask=false;save();draw()}};
+V.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.n)});
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.v=b.dataset.v;S.ask=false;draw()}});
+addEventListener('keydown',e=>{if(S.v!=='soru'||!S.g)return;
+  if(/^\d$/.test(e.key))type(e.key);else if(e.key==='Backspace')type('sil');
+  else if(e.key==='Enter'&&D.mode==='yaz'&&S.g.st!=='end'){e.preventDefault();S.g.st==='bad'?next():type('tamam')}});
+const boot=d=>{if(d&&d.v)S=d;draw();if(S.g&&S.g.st==='ok')next()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

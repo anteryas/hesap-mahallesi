@@ -105,6 +105,10 @@ export function adimIsaretle(kayit, konu, seviye, adim) {
 export const seviyeSec = (kayit, konu, no) =>
   ({ ...kayit, seviye: { ...kayit.seviye, [konu]: { ...seviyeKaydi(kayit, konu), acik: no, elle: true } } });
 
+/** Dükkânın canlanma aşaması (1-3) için geçilmesi gereken seviye sayısı: ilki, yarısı, hepsi. */
+export const canlilikIcin = (asama, n) => [0, 1, Math.ceil(n / 2), n][asama];
+export const canlilik = (gecilen, n) => [3, 2, 1].find((a) => gecilen >= canlilikIcin(a, n)) ?? 0;
+
 /** Bir konuda öğrenilen, zorlanılan ve toplam bilgi. Bir bilgi iki seviyede birden olabilir. */
 export function konuOzeti(kayit, konu) {
   const hepsi = [...new Set(konu.seviyeler.flatMap((s) => s.bilgiler))];

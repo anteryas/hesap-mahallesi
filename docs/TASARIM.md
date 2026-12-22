@@ -33,7 +33,7 @@ Ana ekran, gündüz vakti çizilmiş bir mahalle sokağıdır. Her dükkân bir 
 | Saat kulesi | Saat | Akrep ve yelkovanı parmakla çevirme |
 | Meydan | Günün karışığı | Beş konudan karışık 10 soru |
 
-- **Rehber:** Mahallenin kedisi. Özgün çizim olacak, bilinen bir karaktere benzemeyecek. İpucunu ve tebriği o verir.
+- **Rehber:** Mahallenin kedisi Kedicik. Özgün çizim olacak, bilinen bir karaktere benzemeyecek. İpucunu ve tebriği o verir.
 - **Çizim:** Düz renkli, kalın hatlı SVG. Dış görsel kullanılmaz.
 - **Renk:** Sıcak sarı zemin, koyu lacivert yazı, mavi ana düğme. Her dükkânın kendi vurgu rengi olur.
 - Geceleri koyu tema: aynı mahalle, pencereler ışıklı.

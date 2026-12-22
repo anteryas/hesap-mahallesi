@@ -102,7 +102,7 @@ export function cocuklar(kok, { depo }) {
 
 /** Birden çok çocuk varsa açılışta sorulur. */
 export function kimOynuyor(kok, { depo }) {
-  kok.innerHTML = `<div class="ic"><div class="karsila">${kedi()}<p class="balon">Merhaba! Kim oynuyor?</p></div>
+  kok.innerHTML = `<div class="ic"><div class="karsila">${kedi()}<p class="balon">Merhaba, ben Kedicik! Kim oynuyor?</p></div>
     ${depo.cocuklar.map((c, i) => `<button class="kim" data-a="sec" data-n="${i}">${hayvanYazisi(c.hayvan)}</button>`).join('')}</div>`;
   return { eylem: { sec: (i) => { depo.sec(Number(i)); location.hash = '#/'; } } };
 }

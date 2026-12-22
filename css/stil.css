@@ -40,8 +40,9 @@ button:active{transform:translateY(2px)}
 .balon{background:var(--kart);border-radius:20px 20px 20px 4px;padding:10px 14px;margin-bottom:34px;box-shadow:0 3px 0 rgba(27,21,66,.12)}
 .cadde{margin-top:12px;background:var(--kaldirim);border-radius:28px;padding:12px 8px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;box-shadow:inset 0 -10px 0 var(--kenar)}
 .dukkan{background:none;padding:4px;flex-direction:column;justify-content:flex-start;gap:0;border-radius:20px;line-height:1.25}
-.dukkan img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 8px 5px rgba(60,40,10,.22));transition:transform .15s}
-.dukkan:hover img{transform:translateY(-4px)}
+.dukkan img,.canli img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 8px 5px rgba(60,40,10,.22))}
+.dukkan .resim{transition:transform .15s}
+.dukkan:hover .resim{transform:translateY(-4px)}
 .dukkan b{font-size:1.15rem;font-weight:800}
 .etiket{background:var(--koyu);color:#fff;border-radius:99px;padding:1px 12px;margin-top:4px}
 .etiket.acik{background:var(--yesil)}
@@ -226,11 +227,33 @@ select:focus-visible,.dosya:focus-within{outline:4px solid var(--yazi);outline-o
 .kagit .saat{max-height:none;max-width:236px}
 .kagit .saat .akrep path,.kagit .saat .yelkovan path{stroke:#000}.kagit .saat .yuz{fill:#fff}
 
+/* Dükkânların canlanması: yerler, kare resim kutusunun yüzdesidir */
+.canli .soluk{position:absolute;inset:0;filter:grayscale(1) brightness(.92);opacity:.85;clip-path:var(--tente)}
+.tabela,.bayrak,.kadran,.canli .cicek{position:absolute}
+.tabela{left:var(--tx);top:var(--ty);width:var(--tg);transform:translate(-50%,-50%) rotate(var(--ta,0deg));overflow:visible}
+.tabela .tahtasi{fill:#7a4a2a;stroke:#5a3419;stroke-width:3}
+.tabela path{fill:none;stroke:#b08a68;stroke-width:6;stroke-linecap:round}.tabela circle{fill:#5a3419}
+.yanik .tabela{filter:drop-shadow(0 0 5px #ffc83d)}.yanik .tabela path{stroke:#fff3c4}.yanik .tabela circle{fill:#ffd94a}
+.kadran{left:56%;top:42.5%;width:19%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)}
+.yanik .kadran{border:2px solid #ffd94a;box-shadow:0 0 10px 4px #ffc83d;background:rgba(255,217,74,.22)}
+.bayrak{left:60%;top:0;width:26%}.bayrak .direk{stroke:#7a4a2a;stroke-width:4;stroke-linecap:round}.bayrak .bez{fill:#2c46f0;stroke:#1b1542;stroke-width:2;stroke-linejoin:round}
+.canli .cicek{width:21%;filter:drop-shadow(0 2px 2px rgba(60,40,10,.3))}
+.cicek.bir{left:var(--c1x);top:var(--c1y)}.cicek.iki{left:var(--c2x);top:var(--c2y)}
+.canli-firin{--tente:polygon(29.5% 47%,56% 41%,82% 39.5%,85% 51%,84% 54.5%,66% 57.5%,62% 62%,43% 65%,33% 59%);--tx:46%;--ty:32%;--tg:27%;--ta:-4deg;--c1x:33%;--c1y:77%;--c2x:66%;--c2y:70%}
+.canli-manav{--tente:polygon(23% 11%,61% 32.5%,64% 34%,88% 26%,92.5% 43%,90% 47.5%,75% 54%,64% 49%,64% 37%,61.5% 37%,59% 47%,45% 55%,41% 50%,29% 45%,14.5% 31%,14% 25%);--tx:55%;--ty:12%;--tg:28%;--ta:8deg;--c1x:20%;--c1y:70%;--c2x:63%;--c2y:73%}
+.canli-bakkal{--tente:polygon(19.5% 2.5%,82% 9%,82% 14%,75% 41.5%,60% 40%,13% 33%,12% 25%,17% 11%);--tx:86%;--ty:31%;--tg:25%;--c1x:16%;--c1y:68%;--c2x:67%;--c2y:75%}
+.canli-pastane{--tente:polygon(10% 24%,23% 23%,24% 25%,72% 20%,75.5% 17%,80% 17%,89.5% 33%,89% 38%,80% 44%,31% 49.5%,20% 48%,10% 38%);--tx:47.5%;--ty:12.5%;--tg:32%;--ta:-3deg;--c1x:8%;--c1y:64%;--c2x:65%;--c2y:69%}
+.canli-saat{--c1x:33%;--c1y:77%;--c2x:59%;--c2y:77%}
+.canlandi{text-align:center}.canlandi .canli{width:min(60%,190px);margin:0 auto 6px;animation:zipla .5s ease-out 3}
+
 /* Gece: aynı resimler koyulaşır, pencerelere ışık gelir */
 [data-gece]{color-scheme:dark;--zemin:#17143a;--yazi:#fbf3dc;--kart:#29255c;--acik:#3d3880;--kaldirim:#2d2960;--kenar:#211d4c;--koyu:#1b1542;--mavi:#3a53f5;--mavi-yazi:#a9b8ff;--yesil-yazi:#86e3ae;--kiremit:#ffb08a;--kilit:#211d4c;--kilit-no:#3d3880;--kahve:#c99a70}
 [data-gece] :is(.etiket:not(.acik),.bildirim,.dijital){background:#0d0b26}
 [data-gece] .saat:not(.kagit *) .cerceve{stroke:#a9b8ff}
-[data-gece] :is(.dukkan,.susler) img{filter:brightness(.62) saturate(.85)}
+[data-gece] :is(.dukkan,.susler,.canli) img{filter:brightness(.62) saturate(.85)}
+[data-gece] .canli .soluk{filter:grayscale(1) brightness(.56)}
+[data-gece] .canli:not(.yanik) .tabela,[data-gece] .bayrak{filter:brightness(.62)}
+[data-gece] .yanik .tabela{filter:drop-shadow(0 0 9px #ffc83d)}
 [data-gece] :is(.kedi,.ust img,.odul){filter:brightness(.88)}
 [data-gece] .resim::after{content:'';position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:var(--isik)}
 .resim{--sari:#ffb52e;--isik:none}

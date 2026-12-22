@@ -1,6 +1,7 @@
 import { adimIsaretle } from '../motor/ilerleme.js';
 import { yerelGun } from '../motor/tarih.js';
 import { turKur } from '../motor/tur.js';
+import { canlandi } from './canli.js';
 import { soruTuru } from './soru-turu.js';
 
 /** Kendin yap: bir seviyeden 10 soru. */
@@ -20,8 +21,8 @@ export function kendin(kok, baglam, yer, s) {
     sonuc: (acilan) => {
       const yeni = konu.seviyeler.find((x) => x.no === acilan);
       return {
-        ust: yeni ? `<p class="ipucu"><b>Yeni seviye açıldı!</b><br>${yeni.ad}</p><a class="dugme ana" href="#/${yer.yol}/${acilan}">${acilan}. seviyeye git</a>`
-          : acilan ? '<p class="ipucu"><b>Bütün seviyeleri geçtin!</b><br>Meydanda karışık sorularla unutmamış olursun.</p>' : '',
+        ust: (acilan ? canlandi(yer, acilan) : '') + (yeni ? `<p class="ipucu"><b>Yeni seviye açıldı!</b><br>${yeni.ad}</p><a class="dugme ana" href="#/${yer.yol}/${acilan}">${acilan}. seviyeye git</a>`
+          : acilan ? '<p class="ipucu"><b>Bütün seviyeleri geçtin!</b><br>Meydanda karışık sorularla unutmamış olursun.</p>' : ''),
         alt: `<button class="${yeni ? 'sari' : 'ana'}" data-a="yeniden">Yeni 10 soru</button><a class="dugme sari" href="#/${yer.yol}">${yer.don}</a>`,
       };
     },

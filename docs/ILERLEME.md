@@ -134,6 +134,18 @@ Bu aşamada verilen kararlar:
 - Sıfırlama yalnız seçili çocuğu siler, ses ve görünüm ayarı kalır.
 - Az bilgili seviyelerde (örneğin 9 ile çarpma) kâğıtta istenenden az soru çıkar; aynı soru tekrarlanmaz.
 
+## 23 Aralık 2026: Dükkânların canlanması ve kedinin adı
+
+- [x] Dükkân üç adımda canlanır: ilk seviye geçilince tente renklenir, seviyelerin yarısında tabela yanar, hepsinde çiçekler çıkar
+- [x] Saat kulesinde tente ve tabela olmadığı için bayrak çekilir, kadran yanar
+- [x] Yeni adım sonuç ekranında kutlanır; dükkân ekranı sıradakini söyler
+- [x] Kedinin adı Kedicik oldu; yeni çocuğa kendini tanıtır
+
+Kararlar:
+
+- Yeni görsel üretilmedi. Hazır resimlerde tenteler açık çizili olduğu için "açılma" yerine soluktan renkliye geçilir. Tabela, bayrak ve kadran ışığı SVG/CSS, çiçek hazır saksı resmidir (`js/ekran/canli.js`).
+- Büyüğün elle açtığı seviyeler de dükkânı canlandırır.
+
 ## Sıradaki: yayın
 
 Tasarımdaki altı aşama bitti. Geriye Netlify yayını (kredi bekliyor) ve gerçek cihaz denemeleri kaldı.
@@ -141,5 +153,3 @@ Tasarımdaki altı aşama bitti. Geriye Netlify yayını (kredi bekliyor) ve ger
 ## Açık kararlar
 
 - Uygulamanın adı ("Hesap Mahallesi" çalışma adı).
-- Kedinin adı. Çocuklara seçtirilebilir.
-- Konu ilerledikçe dükkânın canlanması (`TASARIM.md` bölüm 3: tente, tabela, çiçek) hiçbir aşamaya yazılmamış. Şimdilik dükkânın altında kaçıncı seviyede olunduğu yazıyor.

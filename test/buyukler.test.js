@@ -6,7 +6,8 @@ import { kagitSorusu, kagitTuru, kart } from '../js/ekran/kart.js';
 import { EN_COK_COCUK, HAYVANLAR } from '../js/hayvanlar.js';
 import { etiket } from '../js/konular/etiket.js';
 import { acikBolenler } from '../js/konular/bolme.js';
-import { acikSeviye, bosKayit, cevapIsle, konuOzeti, seviyeSec, takilinan } from '../js/motor/ilerleme.js';
+import { acikSeviye, bosKayit, canlilik, cevapIsle, konuOzeti, seviyeSec, takilinan } from '../js/motor/ilerleme.js';
+import { canlandi, canliResim, siradakiCanlanma } from '../js/ekran/canli.js';
 import { soruListesi, soruSirasi } from '../js/motor/liste.js';
 import { tohumlu } from '../js/motor/rastgele.js';
 
@@ -140,4 +141,18 @@ test('sıfırlama yalnız o çocuğu siler, ayarları korur', () => {
   assert.deepEqual(depo.kayit, ilk);
   depo.sifirla();
   assert.deepEqual(depo.kayit.bilgi, {});
+});
+
+test('dükkân üç adımda canlanır: ilk seviye, yarısı, hepsi', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 8].map((g) => canlilik(g, 8)), [0, 1, 1, 1, 2, 2, 2, 2, 3]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5].map((g) => canlilik(g, 5)), [0, 1, 1, 2, 2, 3]);
+  for (const y of YERLER) {
+    const n = y.konu.seviyeler.length;
+    const kartlar = y.konu.seviyeler.map((s) => canlandi(y, s.no + 1)).filter(Boolean);
+    assert.equal(kartlar.length, 3, y.ad);
+    assert.doesNotMatch(kartlar.join(''), /undefined/);
+    for (let acik = 1; acik <= n; acik++) assert.match(siradakiCanlanma(y, acik), /^(İlk seviyeyi|Bir seviye daha|\d seviye daha) geçince .+\.$/);
+    assert.equal(siradakiCanlanma(y, n + 1), '');
+    assert.equal(canliResim(y, 3).match(/saksi/g).length, 2);
+  }
 });

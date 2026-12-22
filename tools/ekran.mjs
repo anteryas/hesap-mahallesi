@@ -142,6 +142,7 @@ async function akis([etiket, secenek]) {
   }
   assert.ok(tekrarYeri === 3 || tekrarYeri === 4, `yanlış soru ${tekrarYeri}. sırada geldi`);
   await bak(s, etiket, '11-sonuc');
+  assert.match(await s.locator('.canlandi').innerText(), /Fırın canlandı!\s+Tente renklendi/);
   assert.match(await s.locator('.puan').innerText(), /^8 \/ 10/);
   await s.locator('a.ana').click();
   assert.match(s.url(), /firin\/2$/, '2. seviye açılmalı');
@@ -463,6 +464,14 @@ async function meydanAkisi([etiket, secenek]) {
 async function geceMahallesi([etiket, secenek]) {
   const { baglam, s } = await sayfaAc(secenek);
   const kayit = { seviye: HEPSI, meydan: { gun: '2026-12-22', sayi: 17 } };
+  // Dükkânların dört canlanma hali
+  const say = { carpma: 8, saat: 6, toplama: 5, cikarma: 5, bolme: 5 };
+  for (const gorunum of ['gunduz', 'gece'])
+    for (const a of [0, 1, 2, 3]) {
+      await kayitKoy(s, { ayar: { gorunum }, seviye: Object.fromEntries(Object.entries(say).map(([k, n]) => [k, { acik: [0, 1, Math.ceil(n / 2), n][a] + 1 }])) });
+      assert.deepEqual([await s.locator('.soluk').count(), await s.locator('.yanik').count(), await s.locator('.cicek').count()], [a ? 0 : 4, a > 1 ? 5 : 0, a > 2 ? 10 : 0]);
+      await bak(s, etiket, `canli-${gorunum}-${a}`);
+    }
   await kayitKoy(s, { ...kayit, ayar: { gorunum: 'gunduz' } });
   await bak(s, etiket, 'dolu-mahalle');
   await kayitKoy(s, kayit);

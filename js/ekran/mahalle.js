@@ -1,7 +1,8 @@
-import { acikSeviye, GORUNUM } from '../motor/ilerleme.js';
+import { acikSeviye, canlilik, GORUNUM } from '../motor/ilerleme.js';
 import { bugunBitti, susBul, SUSLER } from '../motor/meydan.js';
 import { hayvanYazisi } from '../hayvanlar.js';
 import { yerelGun } from '../motor/tarih.js';
+import { canliResim, canliYazi } from './canli.js';
 import { duyur, kedi, simge } from './ortak.js';
 import { temaUygula } from './tema.js';
 import { YERLER } from './yerler.js';
@@ -30,18 +31,20 @@ function susler(kayit, bugun, yan) {
 export function mahalle(kok, { depo, kurulum, ses }) {
   const ciz = () => {
     const { kayit } = depo;
+    const yeniGelen = !Object.keys(kayit.bilgi).length && !kayit.meydan.sayi;
     const bugun = bugunBitti(kayit, yerelGun());
-    const yer = (yol, ad, konu, gorsel, etiket, sinif = '') =>
-      `<a class="dugme dukkan" href="#/${yol}">${resim(gorsel)}<b>${ad}</b><span>${konu}</span><span class="etiket ${sinif}">${etiket}</span></a>`;
+    const yer = (yol, ad, konu, gorsel, etiket, sinif = '', durum = '') =>
+      `<a class="dugme dukkan" href="#/${yol}">${gorsel}<b>${ad}</b><span>${konu}</span><span class="etiket ${sinif}">${etiket}</span>${durum ? `<span class="gizli-yazi">. ${durum}.</span>` : ''}</a>`;
     kok.innerHTML = `<div class="mahalle">
-    <div class="karsila">${kedi()}<p class="balon">${selam(new Date().getHours())} ${bugun ? 'Bugünkü karışığı bitirdin, süpersin!' : 'Bugün hangi dükkâna gidelim?'}</p></div>
+    <div class="karsila">${kedi()}<p class="balon">${selam(new Date().getHours())} ${yeniGelen ? 'Ben Kedicik. ' : ''}${bugun ? 'Bugünkü karışığı bitirdin, süpersin!' : 'Bugün hangi dükkâna gidelim?'}</p></div>
     <h1>Hesap Mahallesi</h1>
     ${depo.cocuklar.length > 1 ? `<a class="dugme cocuk" href="#/cocuk">${hayvanYazisi(depo.cocuklar[depo.etkin].hayvan)}<span class="gizli-yazi">, çocuğu değiştir</span></a>` : ''}
     <div class="cadde">${susler(kayit, bugun, 0)}${YERLER.map((y) => {
       const acik = acikSeviye(kayit, y.konu.id);
+      const asama = canlilik(acik - 1, y.konu.seviyeler.length);
       const bitti = acik > y.konu.seviyeler.length;
-      return yer(y.yol, y.ad, y.konuAd, y.resim, bitti ? 'Tamamlandı' : `${acik}. seviye`, bitti ? 'acik' : '');
-    }).join('')}${yer('meydan', 'Meydan', 'Günün karışığı', 'simitci', bugun ? 'Bugün bitti' : 'Bugün hazır', 'acik')}${susler(kayit, bugun, 1)}</div>
+      return yer(y.yol, y.ad, y.konuAd, canliResim(y, asama), bitti ? 'Tamamlandı' : `${acik}. seviye`, bitti ? 'acik' : '', canliYazi(y, asama));
+    }).join('')}${yer('meydan', 'Meydan', 'Günün karışığı', resim('simitci'), bugun ? 'Bugün bitti' : 'Bugün hazır', 'acik')}${susler(kayit, bugun, 1)}</div>
     <div class="ikili ayarlar"><button data-a="ses" aria-pressed="${kayit.ayar.ses}">${simge(kayit.ayar.ses ? 'ses' : 'sessiz')} Ses ${kayit.ayar.ses ? 'açık' : 'kapalı'}</button>
       <button data-a="gorunum">${simge('ay')} Görünüm: ${GORUNUM_ADI[kayit.ayar.gorunum]}</button></div>
     <a class="dugme buyukler" href="#/buyukler">Büyükler için</a>

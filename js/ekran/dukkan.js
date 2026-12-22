@@ -1,4 +1,5 @@
 import { acikSeviye, adimBitti, durum } from '../motor/ilerleme.js';
+import { siradakiCanlanma } from './canli.js';
 import { bildir, cubuk, simge, ust } from './ortak.js';
 
 const ogrenilen = (kayit, s) => s.bilgiler.filter((k) => durum(kayit, k) === 'ogrenildi').length;
@@ -7,6 +8,7 @@ export function dukkan(kok, { depo }, yer) {
   const { kayit } = depo;
   const acik = acikSeviye(kayit, yer.konu.id);
   kok.innerHTML = `<div class="ic">${ust(yer.baslik, '#/', 'Mahalle', yer.resim)}
+    ${siradakiCanlanma(yer, acik) ? `<p>${siradakiCanlanma(yer, acik)}</p>` : ''}
     ${yer.konu.seviyeler.map((s) => {
       const engel = s.no > acik ? `Önce ${s.no - 1}. seviye.` : yer.konu.engel?.(kayit, s);
       if (engel)
@@ -26,7 +28,7 @@ export function dukkan(kok, { depo }, yer) {
 export function seviye(kok, { depo }, yer, s) {
   const bitti = (adim) => adimBitti(depo.kayit, yer.konu.id, s.no, adim);
   const adimlar = [
-    ['gor', 'Gör', 'Kedi anlatsın, sen dokun.'],
+    ['gor', 'Gör', 'Kedicik anlatsın, sen dokun.'],
     ['birlikte', 'Birlikte yap', 'Adım adım, yardımla.'],
     ['kendin', 'Kendin yap', '10 karışık soru.'],
   ];

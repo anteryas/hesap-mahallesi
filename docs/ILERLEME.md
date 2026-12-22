@@ -152,4 +152,4 @@ Tasarımdaki altı aşama bitti. Geriye Netlify yayını (kredi bekliyor) ve ger
 
 ## Açık kararlar
 
-- Uygulamanın adı ("Hesap Mahallesi" çalışma adı).
+Şu an yok. Uygulamanın adı "Hesap Mahallesi" olarak kesinleşti (23 Aralık 2026); telefonda simgenin altında da tam ad yazar.

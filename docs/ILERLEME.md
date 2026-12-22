@@ -109,7 +109,34 @@ Bu aşamada verilen kararlar:
 - Yalnızca cihazdaki Türkçe ses kullanılır. İnternetten gelen Türkçe ses, metni dışarı gönderdiği için kullanılmaz; o cihazlarda düğme gizlenir.
 - Gece görünümü 19.00-06.00 arasında kendiliğinden gelir; ana ekrandan "gece" ya da "gündüz" seçilebilir.
 
-## Sıradaki: 6. aşama (Büyükler bölümü), onay bekliyor
+## 22 Aralık 2026: 6. aşama (Büyükler bölümü)
+
+- [x] Durum: konu konu öğrenilenler ve en çok takılınan 5 şey
+- [x] Ben sorayım: büyük okur, çocuk sözlü cevaplar, "Bildi" ya da "Bilemedi"
+- [x] Tahta modu: tam ekran, dev yazıyla tek soru, cevap dokununca açılır
+- [x] Çalışma kâğıdı: konu, seviye ve 10/20/30 soru; A4, siyah-beyaz, cevap anahtarı ayrı sayfada
+- [x] Seviyeleri elle açma (`TASARIM.md` bölüm 6)
+- [x] Yedek: dosyaya kaydetme ve geri yükleme
+- [x] Sıfırla: onay ister
+- [x] Bir cihazda en çok 4 çocuk, hayvan simgesiyle
+- [ ] Gerçek yazıcı, akıllı tahta ve telefonda dosya indirme denenecek (yayından sonra)
+
+Kabul şartları: her seviyede çalışma kâğıdı ve tahta soruları `npm test` ile; ekranlar 360, 820 ve 1920 px'te, yazdırılan sayfalar PDF olarak `npm run ekran` ile denendi.
+
+Bu aşamada verilen kararlar:
+
+- Kayıt biçimi 2. sürüme geçti (`js/depo.js`). Eski kayıt birinci çocuğa kendiliğinden taşınır.
+- Birden çok çocuk varsa açılışta "Kim oynuyor?" sorulur. Hayvanlar emojidir, yeni görsel üretilmedi.
+- "Büyükler için" şifresizdir. Silen işler ayrıca onay ister.
+- "Ben sorayım" cevapları öğrenme kaydına işler, seviye açmaz.
+- Bölme seviyesi elle açılınca Fırın koşulu aranmaz.
+- Yedek dosyası cihazdaki bütün çocukları içerir ve yüklenince hepsinin yerine geçer. Önceki kayıt cihazda bir kez kenara alınır, ama bunu geri getiren bir düğme yok.
+- Sıfırlama yalnız seçili çocuğu siler, ses ve görünüm ayarı kalır.
+- Az bilgili seviyelerde (örneğin 9 ile çarpma) kâğıtta istenenden az soru çıkar; aynı soru tekrarlanmaz.
+
+## Sıradaki: yayın
+
+Tasarımdaki altı aşama bitti. Geriye Netlify yayını (kredi bekliyor) ve gerçek cihaz denemeleri kaldı.
 
 ## Açık kararlar
 

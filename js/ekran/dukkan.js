@@ -1,10 +1,7 @@
 import { acikSeviye, adimBitti, durum } from '../motor/ilerleme.js';
-import { bildir, simge, ust } from './ortak.js';
+import { bildir, cubuk, simge, ust } from './ortak.js';
 
 const ogrenilen = (kayit, s) => s.bilgiler.filter((k) => durum(kayit, k) === 'ogrenildi').length;
-
-const cubuk = (n, top) =>
-  `<svg class="cubuk" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" rx="3"/><rect width="${(100 * n) / top}" height="6" rx="3"/></svg>`;
 
 export function dukkan(kok, { depo }, yer) {
   const { kayit } = depo;

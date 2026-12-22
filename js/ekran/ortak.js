@@ -24,6 +24,9 @@ export const dinleDugmesi = () => `<button class="sari dinle" data-a="dinle" ari
 export const kedi = (hal = '') =>
   `<img class="kedi ${hal}" src="assets/img/kedi.webp" width="274" height="480" alt="">`;
 
+export const cubuk = (n, top) =>
+  `<svg class="cubuk" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="6" rx="3"/><rect width="${(100 * n) / top}" height="6" rx="3"/></svg>`;
+
 export const ust = (baslik, geri, geriAd, resim) =>
   `<header class="ust"><a class="dugme" href="${geri}" aria-label="Geri: ${geriAd}">${simge('geri')}</a>
   <div><h1>${baslik}</h1></div><img src="assets/img/${resim}.webp" alt=""></header>`;

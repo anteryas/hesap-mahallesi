@@ -1,9 +1,10 @@
 // İlerleme kaydı üzerinde çalışan saf fonksiyonlar. Verilen kaydı değiştirmez, yenisini döndürür.
 //
 // kayit = {
-//   bilgi:  { 'carpma:7x8': { seri, zor, gun, asama?, tekrar? } },   seri: üst üste ipucusuz ilk deneme doğrusu (0-3)
+//   bilgi:  { 'carpma:7x8': { seri, zor, gun, yanlis?, asama?, tekrar? } },   seri: üst üste ipucusuz ilk deneme doğrusu (0-3)
+//             yanlis: kaç kez yanlış yapıldı
 //             öğrenilen bilgide asama: kaçıncı aralık, tekrar: yeniden sorulacağı gün
-//   seviye: { carpma: { acik, son: { 1: [1,0,...] }, adim: { 1: ['gor','birlikte'] } } },
+//   seviye: { carpma: { acik, elle?, son: { 1: [1,0,...] }, adim: { 1: ['gor','birlikte'] } } },
 //   meydan: { gun, sayi },   son bitirilen gün ve toplam gün (süs sayısı da budur)
 //   ayar:   { ses, gorunum }
 // }
@@ -69,7 +70,8 @@ export function cevapIsle(kayit, { konu, seviye, anahtar, dogru, ipucu, ilk, gun
     yeni = { seri: Math.min(OGRENILDI, eski.seri + 1), zor: false };
     if (yeni.seri === OGRENILDI) Object.assign(yeni, takvim(kayit, anahtar, eski.seri, gun));
   }
-  const bilgi = { ...kayit.bilgi, [anahtar]: { ...yeni, gun } };
+  const yanlis = (eski.yanlis ?? 0) + (dogru ? 0 : 1);
+  const bilgi = { ...kayit.bilgi, [anahtar]: { ...yeni, gun, ...(yanlis && { yanlis }) } };
   if (!ilk || seviye === null) return { kayit: { ...kayit, bilgi }, acilan: null };
 
   const s = seviyeKaydi(kayit, konu);
@@ -99,6 +101,25 @@ export function adimIsaretle(kayit, konu, seviye, adim) {
   };
 }
 
+/** Büyük, açık seviyeyi elle seçti. */
+export const seviyeSec = (kayit, konu, no) =>
+  ({ ...kayit, seviye: { ...kayit.seviye, [konu]: { ...seviyeKaydi(kayit, konu), acik: no, elle: true } } });
+
+/** Bir konuda öğrenilen, zorlanılan ve toplam bilgi. Bir bilgi iki seviyede birden olabilir. */
+export function konuOzeti(kayit, konu) {
+  const hepsi = [...new Set(konu.seviyeler.flatMap((s) => s.bilgiler))];
+  const say = (d) => hepsi.filter((k) => durum(kayit, k) === d).length;
+  return { ogrenilen: say('ogrenildi'), zor: say('zor'), toplam: hepsi.length };
+}
+
+/** En çok takılınan, henüz öğrenilmemiş bilgiler: önce son yanlışı düzelmemiş olanlar. */
+export const takilinan = (kayit, konular, n = 5) =>
+  Object.keys(kayit.bilgi)
+    .filter((k) => konular.some((x) => x.seviyeler.some((s) => s.bilgiler.includes(k))))
+    .filter((k) => durum(kayit, k) === 'zor' || (kayit.bilgi[k].yanlis && durum(kayit, k) !== 'ogrenildi'))
+    .sort((a, b) => kayit.bilgi[b].zor - kayit.bilgi[a].zor || (kayit.bilgi[b].yanlis ?? 1) - (kayit.bilgi[a].yanlis ?? 1))
+    .slice(0, n);
+
 const nesne = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
 
 /** Depodan gelen, bozuk olabilecek veriyi güvenli bir kayda çevirir. */
@@ -111,12 +132,14 @@ export function temizle(ham) {
       zor: b.zor === true,
       gun: typeof b.gun === 'string' ? b.gun : '',
     };
+    if (Number.isInteger(b.yanlis) && b.yanlis > 0) kayit.bilgi[k].yanlis = b.yanlis;
     if (kayit.bilgi[k].seri === OGRENILDI && gunEkle(b.tekrar, 0) === b.tekrar)
       Object.assign(kayit.bilgi[k], { asama: Number.isInteger(b.asama) ? Math.max(0, Math.min(ARALIK.length - 1, b.asama)) : 0, tekrar: b.tekrar });
   }
   for (const [konu, s] of Object.entries(nesne(nesne(ham).seviye))) {
     const t = bosSeviye();
     if (Number.isInteger(s?.acik) && s.acik >= 1) t.acik = s.acik;
+    if (s?.elle === true) t.elle = true;
     for (const [n, d] of Object.entries(nesne(s?.son)))
       if (Array.isArray(d)) t.son[n] = d.map((x) => (x === 1 ? 1 : 0)).slice(-PENCERE);
     for (const [n, d] of Object.entries(nesne(s?.adim)))

@@ -6,8 +6,9 @@ import { bolCoz } from './islem.js';
 const arasi = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 // Bir sayıyla bölme, o sayının Fırın'daki çarpım seviyesi geçilince açılır.
 const FIRIN_SEVIYESI = { 2: 1, 5: 1, 10: 1, 3: 2, 4: 2, 9: 3, 6: 4, 7: 4, 8: 4 };
+// Büyük, bölme seviyesini elle açtıysa bu koşul aranmaz.
 export const acikBolenler = (kayit) =>
-  Object.keys(FIRIN_SEVIYESI).map(Number).filter((d) => acikSeviye(kayit, 'carpma') > FIRIN_SEVIYESI[d]);
+  Object.keys(FIRIN_SEVIYESI).map(Number).filter((d) => kayit.seviye.bolme?.elle || acikSeviye(kayit, 'carpma') > FIRIN_SEVIYESI[d]);
 
 // 3. seviye: bölüm iki basamaklı. duz: onluklar tam bölünür (84 ÷ 4). artan: onluktan artar (72 ÷ 4).
 const ucuncu = (d, tur) => arasi(11, Math.floor(99 / d)).map((q) => q * d)

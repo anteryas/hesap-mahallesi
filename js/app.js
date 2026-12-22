@@ -7,6 +7,10 @@ import { dukkan, seviye } from './ekran/dukkan.js';
 import { gor } from './ekran/gor.js';
 import { birlikte } from './ekran/birlikte.js';
 import { kendin } from './ekran/kendin.js';
+import * as buyuk from './ekran/buyukler.js';
+import { kagit } from './ekran/kagit.js';
+import { sor } from './ekran/sor.js';
+import { tahta } from './ekran/tahta.js';
 import { meydan, meydanTur } from './ekran/meydan.js';
 import { temaUygula } from './ekran/tema.js';
 import { sesAc } from './ses.js';
@@ -40,8 +44,10 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); kurulumOlay
 addEventListener('appinstalled', () => { kurulumOlayi = null; kurDugmesi(); });
 
 // Yollar: #/  #/firin  #/firin/tablo  #/saat/2  #/saat/2/gor|birlikte|kendin  #/meydan  #/meydan/tur
+//         #/cocuk  #/buyukler  #/buyukler/durum|sor|tahta|kagit|...
 let ekran = {};
 const mahallede = () => !location.hash.replace(/^#\/?/, '');
+const BUYUK = { durum: buyuk.durum, seviyeler: buyuk.seviyeler, cocuklar: buyuk.cocuklar, yedek: buyuk.yedek, sifirla: buyuk.sifirla, sor, tahta, kagit };
 const ADIM = { gor, birlikte, kendin };
 
 function ac() {
@@ -52,6 +58,8 @@ function ac() {
   const yer = YERLER.find((x) => x.yol === yol);
   const s = yer?.konu.seviyeler.find((x) => String(x.no) === no);
   if (yol === 'meydan') ekran = (no === 'tur' ? meydanTur : meydan)(kok, baglam);
+  else if (yol === 'buyukler') ekran = (BUYUK[no] ?? buyuk.menu)(kok, baglam);
+  else if (yol === 'cocuk') ekran = buyuk.kimOynuyor(kok, baglam);
   else if (!yer) ekran = mahalle(kok, baglam);
   else if (yer.ek && no === yer.ek.yol) ekran = yer.ek.ac(kok, baglam);
   else if (s && s.no <= acikSeviye(baglam.depo.kayit, yer.konu.id) && !yer.konu.engel?.(baglam.depo.kayit, s)) ekran = (ADIM[adim] ?? seviye)(kok, baglam, yer, s);
@@ -74,9 +82,11 @@ kok.addEventListener('click', (e) => {
   ekran.eylem?.[d.dataset.a]?.(d.dataset.n);
 });
 
+kok.addEventListener('change', (e) => ekran.degisti?.(e.target.dataset.d, e.target));
+
 addEventListener('keydown', (e) => {
   if (!ekran.tus || e.ctrlKey || e.metaKey || e.altKey) return;
-  const dugmede = document.activeElement?.closest('button,a');
+  const dugmede = document.activeElement?.closest('button,a,select,input');
   const t = /^\d$/.test(e.key) ? e.key : e.key === 'Backspace' ? 'sil' : e.key === 'Enter' && !dugmede && !e.repeat ? 'tamam' : null;
   if (!t) return;
   e.preventDefault();
@@ -110,4 +120,6 @@ if ('serviceWorker' in navigator) {
   }).catch(() => { /* service worker yoksa uygulama yine çalışır */ });
 }
 
+// Birden çok çocuk varsa önce kimin oynadığı sorulur.
+if (mahallede() && depo.cocuklar.length > 1) history.replaceState(null, '', '#/cocuk');
 ac();

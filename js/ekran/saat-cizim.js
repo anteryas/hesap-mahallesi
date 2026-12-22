@@ -8,7 +8,7 @@ const yer = (sayi, r) => {
 const akrepAcisi = (dk) => (dk % 720) / 2;
 const yelkovanAcisi = (dk) => (dk % 60) * 6;
 
-export function saatCiz(dk, { yari = false, dakikalar = false, cevrilir = false } = {}) {
+export function saatCiz(dk, { yari = false, dakikalar = false, cevrilir = false, kolsuz = false } = {}) {
   const on2 = Array.from({ length: 12 }, (_, i) => i + 1);
   const sayi = (n, r, yazi, sinif) => {
     const [x, y] = yer(n, r);
@@ -19,15 +19,15 @@ export function saatCiz(dk, { yari = false, dakikalar = false, cevrilir = false 
     return `<path class="${i % 5 ? 'ince' : 'kalin'}" d="M${x1} ${y1}L${x2} ${y2}"/>`;
   }).join('');
   const tutamak = (y) => (cevrilir ? `<circle class="tutamak" cx="120" cy="${y}" r="11"/>` : '');
-  return `<svg class="saat ${cevrilir ? 'cevrilir' : ''} ${dakikalar ? 'halkali' : ''}" viewBox="${dakikalar ? '-40 -26 320 292' : '-16 0 272 240'}" role="img" aria-label="Saat. ${kollar(dk)}">
+  return `<svg class="saat ${cevrilir ? 'cevrilir' : ''} ${dakikalar ? 'halkali' : ''}" viewBox="${dakikalar ? '-40 -26 320 292' : '-16 0 272 240'}" role="img" aria-label="${kolsuz ? 'Kolları olmayan saat' : `Saat. ${kollar(dk)}`}">
     <circle class="yuz" cx="120" cy="120" r="110"/>
     ${yari ? '<path class="gecen" d="M120 10a110 110 0 0 1 0 220z"/><path class="kalan" d="M120 10a110 110 0 0 0 0 220z"/>' : ''}
     <circle class="cerceve" cx="120" cy="120" r="112"/>${cizgi}
     ${on2.map((n) => sayi(n, 87, n, 'sayi')).join('')}
     ${dakikalar ? on2.map((n) => sayi(n, 130, n * 5 % 60, 'dakika')).join('') : ''}
     ${yari ? `<text class="yari" x="${dakikalar ? -38 : -14}" y="${dakikalar ? -8 : 17}">var</text><text class="yari sag" x="${dakikalar ? 278 : 254}" y="${dakikalar ? -8 : 17}">geçiyor</text>` : ''}
-    <g class="akrep" transform="rotate(${akrepAcisi(dk)} 120 120)"><path d="M120 130V70"/>${tutamak(78)}</g>
-    <g class="yelkovan" transform="rotate(${yelkovanAcisi(dk)} 120 120)"><path d="M120 134V46"/>${tutamak(58)}</g>
+    ${kolsuz ? '' : `<g class="akrep" transform="rotate(${akrepAcisi(dk)} 120 120)"><path d="M120 130V70"/>${tutamak(78)}</g>
+    <g class="yelkovan" transform="rotate(${yelkovanAcisi(dk)} 120 120)"><path d="M120 134V46"/>${tutamak(58)}</g>`}
     <circle class="gobek" cx="120" cy="120" r="7"/></svg>`;
 }
 

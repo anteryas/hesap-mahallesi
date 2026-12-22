@@ -1,6 +1,9 @@
 // Açık dükkânlar. Yeni konu eklemek için: konu modülü + görünüm modülü + buraya bir satır.
 import { carpma } from '../konular/carpma.js';
+import { toplama } from '../konular/toplama.js';
+import { cikarma } from '../konular/cikarma.js';
 import { saat } from '../konular/saat.js';
+import { altAltaGorunum } from './alt-alta.js';
 import * as carpmaEkran from './carpma-ekran.js';
 import * as saatEkran from './saat-ekran.js';
 
@@ -14,5 +17,13 @@ export const YERLER = [
     yol: 'saat', ad: 'Saat kulesi', baslik: 'Saat kulesi', don: 'Saat kulesine dön', resim: 'saat', konu: saat, gorunum: saatEkran,
     ozet: (q) => q.metin,
     ek: { yol: 'oyna', ad: 'Saatle oyna', ac: saatEkran.oyna },
+  },
+  {
+    yol: 'manav', ad: 'Manav', baslik: 'Manav: toplama', don: 'Manava dön', resim: 'manav', konu: toplama, gorunum: altAltaGorunum(toplama, 'manav'),
+    ozet: (q) => `${q.metin} = ${q.cevap}`,
+  },
+  {
+    yol: 'bakkal', ad: 'Bakkal', baslik: 'Bakkal: çıkarma', don: 'Bakkala dön', resim: 'bakkal', konu: cikarma, gorunum: altAltaGorunum(cikarma, 'bakkal'),
+    ozet: (q) => `${q.metin} = ${q.cevap}`,
   },
 ];

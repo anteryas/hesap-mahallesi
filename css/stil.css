@@ -121,6 +121,31 @@ h2 .dijital,h2 .istenen{margin-top:4px}.istenen{display:block}.istenen,.okunus{f
 .cevir{display:flex;gap:12px}.cevir div{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;text-align:center}
 .cevir span{grid-column:1/-1}.cevir button{font-size:1.5rem;padding:0;min-height:48px}
 
+/* Alt alta işlem */
+.altalta{display:grid;justify-content:center;gap:4px 6px;font-size:1.9rem;font-weight:800;line-height:1;text-align:center;align-items:center}
+.altalta.h2{grid-template-columns:1.8rem repeat(2,4rem)}.altalta.h3{grid-template-columns:1.8rem repeat(3,4rem)}
+.altalta .bas{font-size:1rem;font-weight:700;padding:4px 0 0;border-radius:10px 10px 0 0}
+.altalta .b0{background:#ffe0d6}.altalta .b1{background:#fff0b3}.altalta .b2{background:#d6ecff}
+.altalta .rakam{padding:4px 0}
+.altalta .cizili{text-decoration:line-through;text-decoration-thickness:3px;opacity:.55}
+.altalta .cizgi{grid-column:1/-1;height:4px;border-radius:2px;background:var(--yazi)}
+.altalta :is(.not,.sonuc){display:grid;place-items:center;padding:0;border-radius:12px;font:inherit;width:100%}
+.altalta .not{min-height:32px;font-size:1.3rem;color:var(--mavi)}
+.altalta button.not{min-height:48px;background:none;border:2px dashed #9aa4d8}
+.altalta .sonuc{min-height:48px}
+.altalta button.sonuc{min-height:52px;background:var(--acik)}
+.altalta .secili{outline:4px solid var(--mavi);outline-offset:-2px}
+.kart.cozum:has(.altalta){gap:8px}
+.kart.cozum:has(.altalta) .tuslar button{min-height:48px}
+.kart.cozum:has(.altalta) .mesaj:empty{display:none}
+.nesne{display:block;margin:auto;max-width:100%;height:auto;overflow:visible}
+.nesneler{display:flex;flex-direction:column;gap:8px;text-align:center;font-size:1.5rem;line-height:1}
+.nesne text{font:800 19px 'Baloo 2',sans-serif;fill:#fff;text-anchor:middle}
+.nesne .yuzluk{fill:#5b3416}.nesne .onluk{fill:#8a4f21}.nesne .yuzluk.para{fill:#2358b8}.nesne .onluk.para{fill:#a3303f}
+.nesne .elma{fill:#d6402f}.nesne .sap{fill:none;stroke:#2e7d32;stroke-width:2.5;stroke-linecap:round}
+.nesne .madeni{fill:#d9a520;stroke:#8f6a0c;stroke-width:2}
+.nesne .cevre{fill:none;stroke:#8a4f21;stroke-width:3;stroke-dasharray:6 4}
+
 /* Tablo */
 .sayilar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .sayilar button{font-size:1.3rem;padding:0}

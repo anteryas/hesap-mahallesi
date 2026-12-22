@@ -11,9 +11,11 @@ export const EK_SINIRI = 15;
 export function turKur(konu, seviyeNo, kayit, rng) {
   const bilgiler = konu.seviyeler.find((s) => s.no === seviyeNo).bilgiler;
   const secilen = [];
+  // Her bilgi bir kez, sonra zorlanılanlar ağırlıklı. Bir bilgi en çok 4 kez: yoksa art arda gelmeden dizilemez.
+  const kez = (k) => secilen.filter((x) => x === k).length;
   while (secilen.length < TUR_BOYU) {
     const kalan = bilgiler.filter((k) => !secilen.includes(k));
-    const aday = kalan.length ? kalan : bilgiler;
+    const aday = kalan.length ? kalan : bilgiler.filter((k) => kez(k) < 4);
     secilen.push(agirlikliSec(rng, aday, (k) => agirlik(kayit, k)));
   }
   let sira;
@@ -28,6 +30,9 @@ export function turKur(konu, seviyeNo, kayit, rng) {
   };
 }
 
+// Aynı bilginin sayıları değişen soruları varsa (47 + 38) sorunun kendisi kimlik'ten tanınır.
+const kim = (q) => q?.kimlik ?? q?.anahtar;
+
 /** Baştaki soruyu cevaplanmış sayar ve yeni tur durumunu döndürür. */
 export function turIlerle(tur, konu, { dogru, ipucu }, rng) {
   const [soru, ...kuyruk] = tur.kuyruk;
@@ -35,7 +40,7 @@ export function turIlerle(tur, konu, { dogru, ipucu }, rng) {
   if (soru.ilk) yeni.isaret.push(dogru ? (ipucu ? 'ipucu' : 'dogru') : 'tekrar');
   if (dogru) return yeni;
 
-  if (!yeni.tekrar.some((s) => s.anahtar === soru.anahtar)) yeni.tekrar.push(soru);
+  if (!yeni.tekrar.some((s) => kim(s) === kim(soru))) yeni.tekrar.push(soru);
   if (yeni.ek >= EK_SINIRI) return yeni;
 
   const dolgu = () => {
@@ -46,7 +51,7 @@ export function turIlerle(tur, konu, { dogru, ipucu }, rng) {
   };
   while (kuyruk.length < 2) dolgu();
   const uygun = (i) =>
-    i <= kuyruk.length && kuyruk[i - 1].anahtar !== soru.anahtar && kuyruk[i]?.anahtar !== soru.anahtar;
+    i <= kuyruk.length && kim(kuyruk[i - 1]) !== kim(soru) && kim(kuyruk[i]) !== kim(soru);
   let yer = karistir(rng, [2, 3]).find(uygun);
   for (let i = 4; yer === undefined && i <= kuyruk.length; i++) if (uygun(i)) yer = i;
   if (yer === undefined) {

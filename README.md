@@ -18,6 +18,6 @@ python3 -m http.server 8000
 
 - `npm test`: soru motoru, 144 saat okunuşu ve önbellek testleri (Node 22).
 - `npm run surum`: uygulama dosyası değişince `sw.js` sürümünü yeniler. Unutulursa test uyarır.
-- `npm run ekran`: telefon, tablet ve tahta boyunda tarayıcı denetimi ve ekran görüntüleri (Playwright gerekir).
+- `npm run ekran`: telefon, tablet ve tahta boyunda tarayıcı denetimi ve ekran görüntüleri, sonuna dükkân adı yazılırsa yalnız o denenir (Playwright gerekir).
 
 Yazı tipi: Baloo 2, SIL Open Font License (`assets/font/LICENSE.txt`).

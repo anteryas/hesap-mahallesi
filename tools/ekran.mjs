@@ -1,4 +1,4 @@
-// Gerçek tarayıcıda denetim (Playwright gerekir): node tools/ekran.mjs [resim klasörü]
+// Gerçek tarayıcıda denetim (Playwright gerekir): node tools/ekran.mjs [resim klasörü] [firin|saat|manav|bakkal]
 // 360 px telefon, tablet ve 1920 px tahtada bütün ekranlar; ölçüler, uçak modu ve güncelleme.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -59,9 +59,9 @@ async function bak(s, etiket, ad) {
       if (parseFloat(getComputedStyle(e).fontSize) < 18) c.push(`küçük yazı: ${e.textContent.trim()}`);
       if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') c.push(`taşan yazı: ${e.textContent.trim()}`);
     }
-    for (const t of document.querySelectorAll('.saat text')) {
+    for (const t of document.querySelectorAll('.saat text, .nesne text')) {
       const boy = parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM().a;
-      if (boy < 18) c.push(`saatte küçük yazı ${boy.toFixed(1)}: ${t.textContent}`);
+      if (boy < 18) c.push(`çizimde küçük yazı ${boy.toFixed(1)}: ${t.textContent}`);
     }
     for (const i of document.images) if (i.complete && !i.naturalWidth) c.push(`yüklenmeyen resim ${i.src}`);
     return c;
@@ -72,7 +72,7 @@ async function bak(s, etiket, ad) {
 // Bölümler birbirinden bağımsızdır, aynı anda çalışır.
 const BOYLAR = [
   ['telefon', { viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true }],
-  ['tablet', { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true }],
+  ['tablet', { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true }],
   ['tahta', { viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 }],
 ];
 
@@ -280,6 +280,63 @@ async function saatSeviyesi([etiket, secenek], n) {
   await baglam.close();
 }
 
+// Manav ve Bakkal: işlem, tablonun erişilebilir adından okunur.
+const islemOku = async (s) => {
+  const ad = await s.locator('.altalta').getAttribute('aria-label');
+  const n = ad.match(/\d+/g).map(Number);
+  return ad.includes('+') ? n.reduce((a, b) => a + b, 0) : n[0] - n[1];
+};
+const sagdanYaz = (s, n) => yaz(s, [...String(n)].reverse().join(''));
+
+async function altAltaSeviyesi([etiket, secenek], yer, n) {
+  const { baglam, s } = await sayfaAc(secenek);
+  await s.addInitScript(() => { const eski = window.setTimeout; window.setTimeout = (f, ms) => eski(f, Math.min(ms ?? 0, 150)); });
+  await git(s, '');
+  await s.evaluate(() => { localStorage['hesap-mahallesi'] = JSON.stringify({ surum: 1, bilgi: {}, seviye: { toplama: { acik: 5 }, cikarma: { acik: 5 } } }); });
+  await s.reload();
+  const cek = (ad) => bak(s, etiket, `${yer}-${n}-${ad}`);
+  if (n === 1) { await s.locator(`.dukkan[href="#/${yer}"]`).click(); await cek('dukkan'); }
+  await git(s, `${yer}/${n}/gor`);
+  for (let i = 1; ; i++) {
+    await cek(`gor-${i}`);
+    if (await s.locator('[data-a=bekle]').count()) { await s.locator('[data-a=bekle]').click(); await cek(`gor-${i}-oldu`); }
+    if (!(await s.locator('button.ana').count())) break;
+    await s.locator('button.ana').click();
+  }
+  await git(s, `${yer}/${n}/birlikte`);
+  for (let i = 0; !(await s.locator('.bitis').count()); i++) {
+    if (await s.locator('button.ana').count()) { if (i < 20) await cek('birlikte-son'); await s.locator('button.ana').click(); continue; }
+    const m = await s.locator('.mesaj').innerText();
+    if (i < 12) await cek(`birlikte-${String(i).padStart(2, '0')}`);
+    if (await s.locator('.siklar').count()) await s.locator('.siklar button').nth(/yetmez/.test(m) ? 1 : 0).click();
+    else await yaz(s, /Doğrusu/.test(m) ? m.match(/\d+/)[0] : 999);
+  }
+  await git(s, `${yer}/${n}/kendin`);
+  await cek('soru');
+  // Üst kutuya yaz, sil, birlikleri atla: uyarı gelmeli ve soru sayılmamalı.
+  await s.locator('[data-n=n1]').click();
+  await s.locator('[data-a=tus][data-n="1"]').click();
+  await s.locator('[data-n=s1]').click();
+  await yaz(s, 5);
+  assert.match(await s.locator('.mesaj').innerText(), /Birlik kutusu boş/);
+  await s.locator('[data-n=s1]').click();
+  await s.locator('[data-n=sil]').click();
+  await s.locator('[data-n=s0]').click();
+  const ilk = await islemOku(s);
+  await sagdanYaz(s, ilk === 11 ? 22 : 11);
+  await cek('yanlis');
+  await s.locator('[data-a=anladim]').click();
+  await s.locator('[data-a=ipucu]').click();
+  await cek('ipucu');
+  if (etiket !== 'telefon') { await baglam.close(); return; }
+  while (!(await s.locator('.puan').count())) {
+    await sagdanYaz(s, await islemOku(s));
+    await s.locator('.mesaj.iyi').waitFor({ state: 'detached' });
+  }
+  assert.match(await s.locator('.puan').innerText(), /^8 \/ 10/);
+  await baglam.close();
+}
+
 // Klavye
 async function klavye() {
   const { baglam, s } = await sayfaAc({ viewport: { width: 1280, height: 800 } });
@@ -331,12 +388,14 @@ async function ucakModu() {
   await baglam.close();
 }
 
-// En çok 6 sayfa aynı anda açık durur.
-const isler = [
-  klavye, ucakModu,
-  ...BOYLAR.flatMap((b) => [() => akis(b), () => cizimler(b), () => saatGenel(b), ...[1, 2, 3, 4, 5, 6].map((n) => () => saatSeviyesi(b, n))]),
-];
-await Promise.all(Array.from({ length: 6 }, async () => { while (isler.length) await isler.shift()(); }));
+// En çok 8 sayfa aynı anda açık durur.
+const yalniz = process.argv[3];
+const isler = Object.entries({
+  firin: [klavye, ucakModu, ...BOYLAR.flatMap((b) => [() => akis(b), () => cizimler(b)])],
+  saat: BOYLAR.flatMap((b) => [() => saatGenel(b), ...[1, 2, 3, 4, 5, 6].map((n) => () => saatSeviyesi(b, n))]),
+  ...Object.fromEntries(['manav', 'bakkal'].map((y) => [y, BOYLAR.flatMap((b) => [1, 2, 3, 4, 5].map((n) => () => altAltaSeviyesi(b, y, n)))])),
+}).filter(([ad]) => !yalniz || ad === yalniz).flatMap(([, x]) => x);
+await Promise.all(Array.from({ length: 8 }, async () => { while (isler.length) await isler.shift()(); }));
 await tarayici.close();
 sunucu.close();
 if (hatalar.length) {

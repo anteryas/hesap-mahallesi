@@ -1,7 +1,8 @@
 // Saat kulesinin soru, anlatım ve örnek görünümleri.
 import { dijital, dijital24, gunYarisi, kollar, okunus, okunus24, ornekler as saatOrnekleri } from '../konular/saat.js';
+import { ilkBuyuk } from '../konular/metin.js';
 import { cevirTuslari, saatBagla, saatCiz } from './saat-cizim.js';
-import { bagla, cevabiYaz, cevapKutusu, ilkBuyuk, simge, tuslar, ust } from './ortak.js';
+import { bagla, cevabiYaz, cevapKutusu, simge, tuslar, ust } from './ortak.js';
 
 const dijitalKutu = (yazi) => `<span class="dijital">${yazi}</span>`;
 const yarili = (q) => !/^saat:(\d+\.[03]0|g)/.test(q.anahtar);

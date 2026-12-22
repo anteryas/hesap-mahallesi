@@ -16,7 +16,7 @@ export function dukkan(kok, { depo }, yer) {
       const n = ogrenilen(kayit, s);
       return `<a class="dugme seviye" href="#/${yer.yol}/${s.no}"><span class="no">${s.no}</span><span><b>${s.ad}</b>Öğrenilen: ${n} / ${s.bilgiler.length}${cubuk(n, s.bilgiler.length)}</span></a>`;
     }).join('')}
-    <a class="dugme" href="#/${yer.yol}/${yer.ek.yol}">${yer.ek.ad}</a></div>`;
+    ${yer.ek ? `<a class="dugme" href="#/${yer.yol}/${yer.ek.yol}">${yer.ek.ad}</a>` : ''}</div>`;
   return {
     eylem: {
       kilit: (n) => bildir(`${n - 1}. seviyede son 10 sorunun 8'ini ipucusuz bilince açılır.`),

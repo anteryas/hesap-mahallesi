@@ -15,8 +15,6 @@ export const simge = (ad) => `<svg class="simge" viewBox="0 0 24 24" aria-hidden
 export const bagla = (metin) =>
   metin.replace(/(\d) ([×+−]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/ = (?=\d)/g, ' =\u00a0');
 
-export const ilkBuyuk = (m) => m.charAt(0).toLocaleUpperCase('tr') + m.slice(1);
-
 export const kedi = (hal = '') =>
   `<img class="kedi ${hal}" src="assets/img/kedi.webp" width="274" height="480" alt="">`;
 

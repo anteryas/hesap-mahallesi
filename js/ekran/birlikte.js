@@ -19,7 +19,7 @@ export function birlikte(kok, { depo, rng }, yer, s) {
       : `<p class="soru yazili">${adim.soru} ${cevapKutusu(yazi)}</p>`);
     kok.innerHTML = `<div class="ic">${ustte}<div class="kart cozum">
       <p class="orta">Örnek ${o + 1} / ${liste.length}</p>
-      ${resim}
+      ${typeof resim === 'function' ? resim(i) : resim}
       <ul class="yapilan">${adimlar.slice(0, i).filter((x) => x.yazi).map((x) => `<li>${x.yazi}</li>`).join('')}</ul>
       ${adim
         ? `${giris()}<p class="mesaj ${hal}">${hal === 'iyi' ? simge('tik') : ''} ${mesaj}</p>

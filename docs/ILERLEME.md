@@ -55,9 +55,25 @@ Bu aşamada verilen kararlar:
 - 6. seviyede 00 ve 12 ile başlayan saatler anlatılır ama sorulmaz. Gece yarısından sonraki saatler (01-06) da sorulmaz.
 - 12.30 soruda "yarım" diye geçer. "On iki buçuk" anlatımda doğru diye gösterilir, yanlış şık olarak hiç çıkmaz.
 
-## Sıradaki: 3. aşama (Manav ve Bakkal), onay bekliyor
+## 22 Aralık 2026: 3. aşama (Manav ve Bakkal)
 
-Alt alta işlem ekranı.
+- [x] Alt alta işlem ekranı: rakamlar sağdan sola yazılır, elde ve bozulan basamak üstteki kutulara yazılabilir
+- [x] Manav 1-5. seviyeler (toplama), Bakkal 1-5. seviyeler (çıkarma)
+- [x] Onluk bozma ve kasalama, dokunarak: 10 elma bir kasa olur, bir onluk 10 birliğe bozulur
+
+Kabul şartları: 10 seviyenin her biri için 10.000 soru `npm test` ile; ekranlar 360, 820 ve 1920 px'te `npm run ekran` ile denendi. Yalnız bir dükkânı denemek için: `node tools/ekran.mjs klasör manav`.
+
+Bu aşamada verilen kararlar:
+
+- Birlikte yap'ta eldeyi ve bozulan onluğu çocuk yazar. Kendin yap'ta üst kutular isteğe bağlıdır, boş bırakmak yanlış sayılmaz.
+- Üstteki kutular seviyede elde ya da bozma olmasa da görünür; gerekip gerekmediğine çocuk karar verir.
+- İpucu, eldeleri ve bozulanları üste yazar.
+- Bu iki dükkânda "öğrenildi" tek tek işlemlere göre değil, işlem türüne göre sayılır (seviye başına 4 tür, ör. sonu sıfır olanlar).
+- Tanınan yanlışlar: eldeyi unutma, 12'yi tek kutuya yazma, küçüğü büyükten ters çıkarma, bozulan onluğu azaltmama, işareti karıştırma.
+- 2. seviye toplamada sonuç 100'ü geçebilir (52 + 73).
+- 3. ve 4. seviyelerde üç basamaklı ile iki basamaklı işlemler de var.
+
+## Sıradaki: 4. aşama (Pastane ve Fırın'ın kalan seviyeleri), onay bekliyor
 
 ## Açık kararlar
 

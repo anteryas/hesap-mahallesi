@@ -46,7 +46,7 @@ function ac() {
   const yer = YERLER.find((x) => x.yol === yol);
   const s = yer?.konu.seviyeler.find((x) => String(x.no) === no);
   if (!yer) ekran = mahalle(kok, baglam);
-  else if (no === yer.ek.yol) ekran = yer.ek.ac(kok, baglam);
+  else if (yer.ek && no === yer.ek.yol) ekran = yer.ek.ac(kok, baglam);
   else if (s && s.no <= acikSeviye(baglam.depo.kayit, yer.konu.id)) ekran = (ADIM[adim] ?? seviye)(kok, baglam, yer, s);
   else ekran = dukkan(kok, baglam, yer);
   scrollTo(0, 0);

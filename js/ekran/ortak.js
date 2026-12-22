@@ -13,7 +13,7 @@ export const simge = (ad) => `<svg class="simge" viewBox="0 0 24 24" aria-hidden
 
 /** İşlemler satır sonunda bölünmesin: 10 × 9 */
 export const bagla = (metin) =>
-  metin.replace(/(\d) ([×+−]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/ = (?=\d)/g, ' =\u00a0');
+  metin.replace(/(\d) ([×÷+−]) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/ = (?=\d)/g, '\u00a0=\u00a0');
 
 export const kedi = (hal = '') =>
   `<img class="kedi ${hal}" src="assets/img/kedi.webp" width="274" height="480" alt="">`;
@@ -26,22 +26,24 @@ export const ust = (baslik, geri, geriAd, resim) =>
  * Tepsi tepsi ekmek çizimi.
  * parca: yalnızca ilk kaç tepsi dolu renkte. eksik: son tepsi boş. toplam: yanına ara toplam yazılır.
  */
-export function tepsiler(sira, ekmek, { parca = sira, eksik = false, toplam = false } = {}) {
+export function tepsiler(sira, ekmek, { parca = sira, eksik = false, toplam = false, hepsiBos = false, nesne = 'ekmek' } = {}) {
   const E = 26, Y = 30, B = 6;
   const en = ekmek * E + 12;
   const satir = (i) => {
     const y = i * (Y + B);
-    const bos = eksik && i === sira - 1;
+    const bos = hepsiBos || (eksik && i === sira - 1);
     const ekmekler = bos ? '' : Array.from({ length: ekmek }, (_, j) => {
       const x = 6 + j * E + E / 2;
+      if (nesne === 'kurabiye') return `<circle class="kurabiye" cx="${x}" cy="${y + 15}" r="10"/><path class="damla" d="M${x - 4} ${y + 12}h.1M${x + 3} ${y + 13}h.1M${x - 1} ${y + 19}h.1"/>`;
       return `<ellipse class="e" cx="${x}" cy="${y + 15}" rx="10.5" ry="9"/><path class="c" d="M${x - 4} ${y + 17}l3-5M${x + 1} ${y + 17}l3-5"/>`;
     }).join('');
     const yazi = toplam && i < parca ? `<text x="${en + 8}" y="${y + 21}">${(i + 1) * ekmek}</text>` : '';
     return `<g class="${bos ? 'bos' : i >= parca ? 'soluk' : ''}"><rect class="t" x="1" y="${y + 1}" width="${en - 2}" height="${Y - 2}" rx="8"/>${ekmekler}${yazi}</g>`;
   };
   const w = en + (toplam ? 42 : 0), h = sira * (Y + B) - B;
-  const ad = `${sira} tepsi, her tepside ${ekmek} ekmek${eksik ? ', son tepsi boş' : ''}`;
-  return `<svg class="tepsiler" viewBox="0 0 ${w} ${h}" width="${Math.round(w * 1.2)}" role="img" aria-label="${ad}">${Array.from({ length: sira }, (_, i) => satir(i)).join('')}</svg>`;
+  const ad = hepsiBos ? `${sira} boş tepsi` : nesne === 'kurabiye' ? `${sira} sıra, her sırada ${ekmek} kurabiye`
+    : `${sira} tepsi, her tepside ${ekmek} ekmek${eksik ? ', son tepsi boş' : ''}`;
+  return `<svg class="tepsiler ${nesne}" viewBox="0 0 ${w} ${h}" width="${Math.round(w * 1.2)}" role="img" aria-label="${ad}">${Array.from({ length: sira }, (_, i) => satir(i)).join('')}</svg>`;
 }
 
 export const tuslar = () => `<div class="tuslar">${[1, 2, 3, 4, 5, 6, 7, 8, 9]

@@ -20,6 +20,20 @@ export function toplaCoz(sayilar) {
   return sutunlar;
 }
 
+/** a × tek basamaklı b. Son elde kendi sütununu açar (rakam null). */
+export function carpCoz(a, b) {
+  const sutunlar = [];
+  let elde = 0;
+  for (let i = 0; i < haneSayisi(a) || elde; i++) {
+    const r = i < haneSayisi(a) ? rakam(a, i) : null;
+    const toplam = (r ?? 0) * b + elde;
+    const giren = elde;
+    elde = Math.floor(toplam / 10);
+    sutunlar.push({ rakam: r, giren, toplam, yazilan: toplam % 10, cikan: elde });
+  }
+  return sutunlar;
+}
+
 /**
  * Her sütun: { ust, alt, fark, boz, notlar }. ust: bozma sonrası üstteki sayı.
  * boz: bu sütun için bozulan basamaklar (402 − 157 birliklerinde [2, 1]: önce yüzlük, sonra onluk).
@@ -46,6 +60,23 @@ export function cikarCoz(a, b) {
 
 /** Yazılan sayıda sağdan ilk yanlış basamak. */
 export const ilkYanlis = (cevap, yanit) => [0, 1, 2, 3].find((i) => rakam(cevap, i) !== rakam(yanit, i));
+
+/**
+ * Bölme çengeli. Her tur: { ust, bolum, carpim, kalan, sutun }. ust: o turda bölünen sayı, sutun: sağ ucunun hanesi (soldan).
+ * Bölüm sıfırla başlıyorsa ilk rakamlar birlikte alınır.
+ */
+export function bolCoz(n, d) {
+  const turlar = [];
+  let ust = 0;
+  [...String(n)].forEach((r, sutun) => {
+    ust = ust * 10 + Number(r);
+    if (ust < d && !turlar.length && sutun < haneSayisi(n) - 1) return;
+    const bolum = Math.floor(ust / d);
+    turlar.push({ ust, bolum, carpim: bolum * d, kalan: ust % d, sutun });
+    ust %= d;
+  });
+  return turlar;
+}
 
 /** Verilen koşula uyan ilk rastgele adayı döndürür. Koşullar testlerde gerçekten ulaşılabilir olduğu görülmüş koşullardır. */
 export function uyan(uret, kosul) {

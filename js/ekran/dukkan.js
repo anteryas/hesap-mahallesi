@@ -11,15 +11,17 @@ export function dukkan(kok, { depo }, yer) {
   const acik = acikSeviye(kayit, yer.konu.id);
   kok.innerHTML = `<div class="ic">${ust(yer.baslik, '#/', 'Mahalle', yer.resim)}
     ${yer.konu.seviyeler.map((s) => {
-      if (s.no > acik)
-        return `<button class="seviye kilitli" data-a="kilit" data-n="${s.no}"><span class="no">${simge('kilit')}</span><span><b>${s.ad}</b>Kilitli. Önce ${s.no - 1}. seviye.</span></button>`;
+      const engel = s.no > acik ? `Önce ${s.no - 1}. seviye.` : yer.konu.engel?.(kayit, s);
+      if (engel)
+        return `<button class="seviye kilitli" data-a="kilit" data-n="${s.no}"><span class="no">${simge('kilit')}</span><span><b>${s.ad}</b>Kilitli. ${engel}</span></button>`;
       const n = ogrenilen(kayit, s);
       return `<a class="dugme seviye" href="#/${yer.yol}/${s.no}"><span class="no">${s.no}</span><span><b>${s.ad}</b>Öğrenilen: ${n} / ${s.bilgiler.length}${cubuk(n, s.bilgiler.length)}</span></a>`;
     }).join('')}
     ${yer.ek ? `<a class="dugme" href="#/${yer.yol}/${yer.ek.yol}">${yer.ek.ad}</a>` : ''}</div>`;
   return {
     eylem: {
-      kilit: (n) => bildir(`${n - 1}. seviyede son 10 sorunun 8'ini ipucusuz bilince açılır.`),
+      kilit: (n) => bildir(n > acik ? `${n - 1}. seviyede son 10 sorunun 8'ini ipucusuz bilince açılır.`
+        : yer.konu.engel(kayit, yer.konu.seviyeler[n - 1])),
     },
   };
 }
@@ -33,7 +35,7 @@ export function seviye(kok, { depo }, yer, s) {
   ];
   const siradaki = adimlar.find(([a]) => !bitti(a))?.[0];
   kok.innerHTML = `<div class="ic">${ust(`${s.no}. seviye`, `#/${yer.yol}`, yer.ad, yer.resim)}
-    <h2>${s.ad}</h2>
+    <h2>${s.ad}</h2>${yer.konu.not?.(depo.kayit, s) ? `<p>${yer.konu.not(depo.kayit, s)}</p>` : ''}
     ${adimlar.map(([a, ad, alt], i) => `<a class="dugme seviye" href="#/${yer.yol}/${s.no}/${a}"><span class="no">${bitti(a) ? simge('tik') : i + 1}</span><span><b>${ad}</b>${alt}${bitti(a) ? ' Yapıldı.' : a === siradaki ? ' Sıradaki bu.' : ''}</span></a>`).join('')}</div>`;
   return {};
 }

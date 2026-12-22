@@ -1,5 +1,5 @@
 // Bir tur: 10 soru, yanlış yapılan soru 2-3 soru sonra yeniden gelir.
-// Konudan bağımsızdır; konu modülü { id, seviyeler, soruYap(anahtar, rng) } sağlar.
+// Konudan bağımsızdır; konu modülü { id, seviyeler, soruYap(anahtar, rng), acikBilgiler? } sağlar.
 import { agirlikliSec, karistir, secim } from './rastgele.js';
 import { agirlik } from './ilerleme.js';
 
@@ -9,7 +9,9 @@ export const EK_SINIRI = 15;
 
 /** 10 bilgi seçer. Bilgi sayısı 10'dan azsa tekrar eder ama aynısı art arda gelmez. */
 export function turKur(konu, seviyeNo, kayit, rng) {
-  const bilgiler = konu.seviyeler.find((s) => s.no === seviyeNo).bilgiler;
+  const seviye = konu.seviyeler.find((s) => s.no === seviyeNo);
+  // Bölmede yalnızca çarpması öğrenilmiş bölenler sorulur.
+  const bilgiler = konu.acikBilgiler?.(kayit, seviye) ?? seviye.bilgiler;
   const secilen = [];
   // Her bilgi bir kez, sonra zorlanılanlar ağırlıklı. Bir bilgi en çok 4 kez: yoksa art arda gelmeden dizilemez.
   const kez = (k) => secilen.filter((x) => x === k).length;

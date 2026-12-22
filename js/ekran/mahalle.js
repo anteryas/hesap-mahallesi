@@ -5,7 +5,7 @@ const YERLER = [
   { ad: 'Saat kulesi', konu: 'Saat okuma', resim: 'saat', yol: '#/saat' },
   { ad: 'Manav', konu: 'Toplama', resim: 'manav', yol: '#/manav' },
   { ad: 'Bakkal', konu: 'Çıkarma', resim: 'bakkal', yol: '#/bakkal' },
-  { ad: 'Pastane', konu: 'Bölme', resim: 'pastane' },
+  { ad: 'Pastane', konu: 'Bölme', resim: 'pastane', yol: '#/pastane' },
   { ad: 'Meydan', konu: 'Günün karışığı', resim: 'simitci' },
 ];
 

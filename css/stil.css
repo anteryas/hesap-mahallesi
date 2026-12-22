@@ -135,9 +135,9 @@ h2 .dijital,h2 .istenen{margin-top:4px}.istenen{display:block}.istenen,.okunus{f
 .altalta .sonuc{min-height:48px}
 .altalta button.sonuc{min-height:52px;background:var(--acik)}
 .altalta .secili{outline:4px solid var(--mavi);outline-offset:-2px}
-.kart.cozum:has(.altalta){gap:8px}
-.kart.cozum:has(.altalta) .tuslar button{min-height:48px}
-.kart.cozum:has(.altalta) .mesaj:empty{display:none}
+.kart.cozum:has(.altalta,.dokun,.cengel){gap:8px}
+.kart.cozum:has(.altalta,.dokun,.cengel) .tuslar button{min-height:48px}
+.kart.cozum:has(.altalta,.dokun) .mesaj:empty{display:none}
 .nesne{display:block;margin:auto;max-width:100%;height:auto;overflow:visible}
 .nesneler{display:flex;flex-direction:column;gap:8px;text-align:center;font-size:1.5rem;line-height:1}
 .nesne text{font:800 19px 'Baloo 2',sans-serif;fill:#fff;text-anchor:middle}
@@ -145,6 +145,19 @@ h2 .dijital,h2 .istenen{margin-top:4px}.istenen{display:block}.istenen,.okunus{f
 .nesne .elma{fill:#d6402f}.nesne .sap{fill:none;stroke:#2e7d32;stroke-width:2.5;stroke-linecap:round}
 .nesne .madeni{fill:#d9a520;stroke:#8f6a0c;stroke-width:2}
 .nesne .cevre{fill:none;stroke:#8a4f21;stroke-width:3;stroke-dasharray:6 4}
+
+/* Pastane */
+.kurabiye{fill:#d99a55;stroke:#8f5a26;stroke-width:1.5}.damla{stroke:#4a2a12;stroke-width:4;stroke-linecap:round}
+.tepsiler.kurabiye .t{fill:#f7d4e0}
+.tabaklar{display:block;margin:auto;width:100%;max-width:max(300px,36vh)}
+.tabak{fill:#fff;stroke:#d77a98;stroke-width:2.5}.tabak-ic{fill:#fdeef3}
+.cengel{display:block;margin:auto;height:auto;width:max(190px,20vh)}
+.cengel text{font:800 28px 'Baloo 2',sans-serif;fill:var(--yazi);text-anchor:middle}
+.cengel path{stroke:var(--yazi);stroke-width:3.5;stroke-linecap:round;fill:none}
+.cengel .bolum-yazi{fill:var(--mavi)}.cengel .kalan-yazi{fill:#b3400e}
+.alanlar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.alan{background:var(--acik);flex-direction:column;gap:0;line-height:1.1;padding:6px}.alan b{font-size:1.8rem}
+.alan.secili{outline:4px solid var(--mavi);outline-offset:-2px}
 
 /* Tablo */
 .sayilar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}

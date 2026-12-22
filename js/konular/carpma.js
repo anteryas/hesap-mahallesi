@@ -1,5 +1,7 @@
-// Çarpma (Fırın), 1-4. seviyeler. 1 ve 0 ile çarpma 5. seviyenin konusudur,
-// bu yüzden buradaki sorularda çarpanlar 2-10 arasındadır.
+// Çarpma (Fırın). 1-4. seviyeler çarpım tablosu (çarpanlar 2-10), 5. seviye 0, 1, 10 ve 100,
+// 6-8. seviyeler alt alta çarpma (carpma-alt.js).
+import { ALT_GOR, altSoruYap, altTurleri, altYanlisTani } from './carpma-alt.js';
+import { tamSayi } from '../motor/rastgele.js';
 
 const KONU = 'carpma';
 const CARPANLAR = [2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -43,14 +45,28 @@ export function kolayYol(a, b) {
   return { t, n, cevrik: t !== a, puf: PUF[t], adimlar: yol(t, n) };
 }
 
+// 5. seviye: [sabit çarpan, öbür çarpanın alt ve üst sınırı]
+const KISA = { sifir: [0, 1, 99], bir: [1, 2, 99], on: [10, 11, 99], yuz: [100, 2, 9] };
+
 export function soruYap(anahtari, rng) {
+  const [no, ad] = anahtari.split(':')[1].split('/');
+  if (ad && no !== '5') return altSoruYap(anahtari, rng);
+  if (ad) {
+    const [t, alt, ust] = KISA[ad];
+    const n = tamSayi(rng, alt, ust);
+    const [a, b] = rng() < 0.5 ? [t, n] : [n, t];
+    return { anahtar: anahtari, kimlik: `${a}x${b}`, tur: 'kisa', t, n, a, b, metin: `${a} × ${b}`, cevap: a * b };
+  }
   const [x, y] = anahtari.split(':')[1].split('x').map(Number);
   const [a, b] = rng() < 0.5 ? [x, y] : [y, x];
   return { anahtar: anahtari, a, b, metin: `${a} × ${b}`, cevap: a * b };
 }
 
 /** Yanlış cevabın türünü tanır: { tur, metin }. Metin çocuğa gösterilir. */
-export function yanlisTani({ a, b, cevap }, yanit) {
+export function yanlisTani(soru, yanit) {
+  if (soru.sayilar) return altYanlisTani(soru, yanit);
+  if (soru.tur === 'kisa') return kisaTani(soru, yanit);
+  const { a, b, cevap } = soru;
   if (yanit === cevap - b)
     return { tur: 'sira-eksik', metin: `${a - 1} tepside ${yanit} ekmek olur. Bir tepsiyi saymamışsın.` };
   if (yanit === cevap + b)
@@ -64,6 +80,23 @@ export function yanlisTani({ a, b, cevap }, yanit) {
   if (cevap % 10 && cevap > 9 && yanit === (cevap % 10) * 10 + Math.floor(cevap / 10))
     return { tur: 'basamak', metin: 'Çok yakın! Onluk ile birliğin yeri değişmiş.' };
   return { tur: 'genel', metin: `${a} tepsi var, her tepside ${b} ekmek.` };
+}
+
+/** 0, 1, 10 ve 100 ile çarpmanın gerekçesi. */
+export const kisaYol = ({ t, n }) => ({
+  0: `Hiç ekmek yoksa kaç tepsi olursa olsun 0 ekmek eder.`,
+  1: `1 tane ${n}, yine ${n} eder.`,
+  10: `${n} tane onluk var. ${n} sayısının sonuna 0 gelir: ${10 * n}.`,
+  100: `${n} tane yüzlük var. ${n} sayısının sonuna iki 0 gelir: ${100 * n}.`,
+})[t];
+
+function kisaTani(soru, yanit) {
+  const { t, n, a, b } = soru;
+  if (yanit === a + b && yanit !== n) return { tur: 'toplama', metin: `${a} + ${b} = ${yanit}. Bu toplama. Burada çarpma var.` };
+  if (t === 0 && yanit === n) return { tur: 'sifir', metin: `${n} sayısını hiç almadık. 0 ile çarpınca sonuç hep 0 olur.` };
+  if (t >= 10 && [n, n * 10, n * 100, n * 1000].includes(yanit))
+    return { tur: 'sifir-sayisi', metin: `${t} sayısında ${t === 10 ? 'bir' : 'iki'} tane 0 var. Sonuca da o kadar 0 gelir.` };
+  return { tur: 'genel', metin: t === 0 ? '0 ile çarpınca sonuç hep 0 olur.' : t === 1 ? '1 ile çarpınca sayı değişmez.' : `${n} tane ${t === 10 ? 'onluk' : 'yüzlük'} düşün.` };
 }
 
 // Gör adımı. tepsi: [sıra, ekmek]. say: çocuk tepsileri dokunarak tek tek sayar.
@@ -97,8 +130,17 @@ const GOR = {
     { metin: '8 tepsi: üç kez kendisiyle topla. 6 + 6 = 12. Sonra 12 + 12 = 24. Sonra 24 + 24 = 48.', tepsi: [8, 6], parca: 4, islem: '8 × 6 = 48' },
     { metin: 'Çoğunu zaten biliyorsun! 6, 7 ve 8 için yeni olan yalnızca altı tane:', liste: ['6 × 6 = 36', '6 × 7 = 42', '6 × 8 = 48', '7 × 7 = 49', '7 × 8 = 56', '8 × 8 = 64'] },
   ],
+  5: [
+    { metin: '1 tepside 6 ekmek var. Bir sayı 1 ile çarpılınca değişmez.', tepsi: [1, 6], islem: '1 × 6 = 6' },
+    { metin: '3 tepsi var ama hepsi boş! Hiç ekmek yok.', tepsi: [3, 5], hepsiBos: true, islem: '3 × 0 = 0' },
+    { metin: '0 ile çarpınca sonuç hep 0 olur. Sayı büyük olsa da!', islem: '87 × 0 = 0' },
+    { metin: '10 ile çarp: 14 tane onluk 140 eder. Sona bir 0 gelir.', islem: '14 × 10 = 140' },
+    { metin: '100 ile çarp: 3 tane yüzlük 300 eder. Sona iki 0 gelir.', islem: '3 × 100 = 300' },
+  ],
+  ...ALT_GOR,
 };
 
+const alt = (no, ad) => ({ no, ad, bilgiler: altTurleri(no), gor: GOR[no] });
 const seviye = (no, ad, sayilar) => ({ no, ad, sayilar, bilgiler: bilgiler(sayilar), gor: GOR[no] });
 
 export const carpma = {
@@ -108,6 +150,10 @@ export const carpma = {
     seviye(2, '3 ve 4 ile çarpma', [3, 4]),
     seviye(3, '9 ile çarpma', [9]),
     seviye(4, '6, 7 ve 8 ile çarpma', [6, 7, 8]),
+    { no: 5, ad: '0, 1, 10 ve 100 ile çarpma', bilgiler: Object.keys(KISA).map((x) => `${KONU}:5/${x}`), gor: GOR[5] },
+    alt(6, 'İki basamaklı × bir basamaklı'),
+    alt(7, 'Üç basamaklı × bir basamaklı'),
+    alt(8, 'İki basamaklı × iki basamaklı'),
   ],
   soruYap,
   yanlisTani,

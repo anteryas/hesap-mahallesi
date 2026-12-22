@@ -73,7 +73,22 @@ Bu aşamada verilen kararlar:
 - 2. seviye toplamada sonuç 100'ü geçebilir (52 + 73).
 - 3. ve 4. seviyelerde üç basamaklı ile iki basamaklı işlemler de var.
 
-## Sıradaki: 4. aşama (Pastane ve Fırın'ın kalan seviyeleri), onay bekliyor
+## 22 Aralık 2026: 4. aşama (Pastane ve Fırın'ın kalan seviyeleri)
+
+- [x] Pastane 1-5. seviyeler (bölme): dokunarak tabaklara dağıtma, sıralar, bölme çengeli, bölüm ve kalan kutuları
+- [x] Fırın 5-8. seviyeler: 0, 1, 10 ve 100 ile çarpma, sonra alt alta çarpma
+
+Kabul şartları: 9 yeni seviyenin her biri için 10.000 soru `npm test` ile; ekranlar 360, 820 ve 1920 px'te `npm run ekran` ile denendi.
+
+Bu aşamada verilen kararlar:
+
+- Pastane'nin 1. seviyesi baştan açık. 2-4. seviyelerde bir sayıyla bölme, o sayının Fırın'daki seviyesi geçilince gelir (2, 5, 10; sonra 3, 4; sonra 9; sonra 6, 7, 8). 2-5. seviyeler için en az Fırın 1. seviye geçilmiş olmalı.
+- Çarpma sonuçları 1000'den küçük tutulur (3. sınıf sayı sınırı).
+- İki basamaklıyla çarpmada ara satırlar isteğe bağlıdır; yalnız sonucu yazmak da yeter.
+- 10'a bölmede sayılar 990'a kadar çıkar, sonuçlar kalansızdır. Öteki seviyelerde bölünen en çok 100'dür.
+- Tanınan yanlışlar: kalanın bölenden büyük olması, bölüm ile kalanın yer değiştirmesi, çıkarma ya da çarpma yapma, eldeyi unutma, onluk satırında 0'ı unutma, tek satırda kalma, fazla 0 silme.
+
+## Sıradaki: 5. aşama, onay bekliyor
 
 ## Açık kararlar
 

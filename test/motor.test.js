@@ -15,7 +15,7 @@ const cevap = (kayit, x = {}) =>
 const uygula = (kayit, ...liste) => liste.reduce((k, x) => cevap(k, x).kayit, kayit);
 
 test('yanlış soru 2-3 soru sonra gelir, aynı soru art arda gelmez', () => {
-  for (const s of carpma.seviyeler)
+  for (const s of carpma.seviyeler.slice(0, 4))
     for (let t = 0; t < 1000; t++) {
       const rng = tohumlu(t);
       let tur = turKur(carpma, s.no, bosKayit(), rng);

@@ -98,7 +98,7 @@ export function kendin(kok, { depo, rng }, yer, s) {
   basla();
   return {
     eylem: {
-      ...Object.fromEntries(['tus', 'tamam', 'sec', 'cevir', 'hucre'].map((ad) => [ad, sorudaysa(ad)])),
+      ...Object.fromEntries(['tus', 'tamam', 'sec', 'cevir', 'hucre', 'dagit'].map((ad) => [ad, sorudaysa(ad)])),
       anladim,
       ipucu: () => { if (hal === 'soru') { ipucu = true; ciz(); } },
       yeniden: basla,

@@ -14,7 +14,8 @@ const hesapla = (ifade) => {
   return { '×': a * b, '+': +a + +b, '−': a - b }[im];
 };
 
-for (const s of carpma.seviyeler) {
+const TABLO = carpma.seviyeler.slice(0, 4);
+for (const s of TABLO) {
   test(`${s.no}. seviye: 10.000 soru doğru ve sınırlar içinde`, () => {
     const rng = tohumlu(s.no);
     const gorulen = new Set();
@@ -48,7 +49,7 @@ test('kolay yolların her basamağı doğru', () => {
 
 test('Gör anlatımındaki bütün eşitlikler doğru', () => {
   let n = 0;
-  for (const s of carpma.seviyeler)
+  for (const s of TABLO)
     for (const g of s.gor)
       for (const m of [g.metin, g.islem ?? '', ...(g.liste ?? [])].join(' | ').matchAll(/(\d+ [×+−] \d+) = (\d+)/g)) {
         assert.equal(hesapla(m[1]), Number(m[2]), m[0]);
@@ -59,7 +60,7 @@ test('Gör anlatımındaki bütün eşitlikler doğru', () => {
 
 test('Birlikte yap örnekleri tutarlı', () => {
   const rng = tohumlu(5);
-  for (const s of carpma.seviyeler)
+  for (const s of TABLO)
     for (let i = 0; i < 200; i++) {
       const o = ornekler(s, rng);
       assert.equal(o.length, 3);

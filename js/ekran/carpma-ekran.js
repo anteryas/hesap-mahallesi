@@ -1,10 +1,17 @@
 // Fırının soru, anlatım ve örnek görünümleri.
-import { anahtar, kolayYol, PUF, yol } from '../konular/carpma.js';
+import { anahtar, carpma, kisaYol, kolayYol, PUF, yol } from '../konular/carpma.js';
+import { carpmaAlt } from '../konular/carpma-alt.js';
 import { durum } from '../motor/ilerleme.js';
 import { karistir, tamSayi } from '../motor/rastgele.js';
+import { altAltaGorunum } from './alt-alta.js';
 import { bagla, cevabiYaz, cevapKutusu, simge, tepsiler, tuslar, tusla, ust } from './ortak.js';
 
-export function soruAc(q, { bitir }) {
+// 6-8. seviyeler alt alta yapılır.
+const alt = altAltaGorunum(carpmaAlt, 'firin', '×');
+
+export function soruAc(q, araclar) {
+  if (q.sayilar) return alt.soruAc(q, araclar);
+  const { bitir } = araclar;
   let yazi = '';
   const tus = (t) => {
     if (t === 'tamam') {
@@ -14,10 +21,13 @@ export function soruAc(q, { bitir }) {
     yazi = tusla(yazi, t);
     cevabiYaz(yazi);
   };
-  const y = kolayYol(q.a, q.b);
+  const y = q.tur === 'kisa' ? null : kolayYol(q.a, q.b);
+  const yardim = () => (y
+    ? `${tepsiler(q.a, q.b)}<p class="ipucu">${y.cevrik ? bagla(`${q.b} × ${q.a} diye düşün. `) : ''}${y.puf}</p>`
+    : `<p class="ipucu">${{ 0: 'Hiç almazsan elinde ne kalır?', 1: `${q.n} sayısından yalnızca 1 tane var.`, 10: `${q.n} tane onluk düşün.`, 100: `${q.n} tane yüzlük düşün.` }[q.t]}</p>`);
   return {
     html: ({ ipucu }) => `<p class="soru">${q.metin} = ${cevapKutusu(yazi)}</p>
-      ${ipucu ? `${tepsiler(q.a, q.b)}<p class="ipucu">${y.cevrik ? bagla(`${q.b} × ${q.a} diye düşün. `) : ''}${y.puf}</p>` : ''}
+      ${ipucu ? yardim() : ''}
       ${tuslar()}`,
     tus,
     eylem: { tus },
@@ -25,6 +35,10 @@ export function soruAc(q, { bitir }) {
 }
 
 export function yanlisHtml(q, yanit, tani) {
+  if (q.sayilar) return alt.yanlisHtml(q, yanit, tani);
+  if (q.tur === 'kisa')
+    return `<p class="soru">${q.metin} = ${cevapKutusu(q.cevap)}</p><p class="mesaj">Sen ${yanit} yazdın, doğrusu ${q.cevap}.</p>
+      <p class="ipucu">${bagla(tani.metin)}</p><p class="ipucu">${bagla(kisaYol(q))}</p>`;
   const y = kolayYol(q.a, q.b);
   return `<p class="soru">${q.metin} = ${cevapKutusu(q.cevap)}</p>
     <p class="mesaj">Sen ${yanit} yazdın, doğrusu ${q.cevap}.</p>
@@ -36,6 +50,7 @@ export const seslen = (q) => `${q.a} çarpı ${q.b}`;
 
 /** Gör ekranının bir sayfası. say: tepsiler dokunarak tek tek sayılır. */
 export function sahne(g, yenile) {
+  if (g.alt) return alt.sahne(g, yenile);
   let sayilan = 0;
   const [sira, ekmek] = g.tepsi ?? [];
   const bekliyor = () => (g.say && sayilan < sira ? 'Sıradaki tepsi' : null);
@@ -52,7 +67,10 @@ export function sahne(g, yenile) {
 
 const ORNEK = 3;
 /** Üç örnek: seviyenin her sayısı en az bir kez, ikinci çarpan 3-9 ve hepsinde farklı. */
-export function ornekler({ sayilar }, rng) {
+export function ornekler(s, rng) {
+  if (s.no > 5) return alt.ornekler(s, rng);
+  if (s.no === 5) return kisaOrnekler(rng);
+  const { sayilar } = s;
   const t = [...sayilar];
   while (t.length < ORNEK) t.push(sayilar[tamSayi(rng, 0, sayilar.length - 1)]);
   const n = karistir(rng, [3, 4, 5, 6, 7, 8, 9]);
@@ -68,6 +86,15 @@ export function ornekler({ sayilar }, rng) {
     sonuc: `<p class="soru">${a} × ${n[i]} = ${a * n[i]}</p><p class="mesaj iyi">${simge('tik')} ${a} tepside ${a * n[i]} ekmek var.</p>`,
   }));
 }
+
+const kisaOrnekler = (rng) => ['sifir', 'on', 'yuz'].map((k) => {
+  const q = carpma.soruYap(`carpma:5/${k}`, rng);
+  const { t, n } = q;
+  const adimlar = t === 0
+    ? [{ soru: `1 × ${n} =`, cevap: n, yazi: `1 × ${n} = ${n}` }, { soru: `0 × ${n} =`, cevap: 0 }]
+    : [{ soru: `${n} × 1 =`, cevap: n, yazi: `${n} × 1 = ${n}` }, { soru: `Sonuna kaç tane 0 gelir? ${n} × ${t}`, cevap: t === 10 ? 1 : 2 }, { soru: `${n} × ${t} =`, cevap: n * t }];
+  return { q, resim: `<p class="islem">${q.metin}</p>`, adimlar, sonuc: `<p class="soru yazili">${q.metin} = ${q.cevap}</p><p class="mesaj iyi">${simge('tik')} Oldu!</p>` };
+});
 
 const DURUM = {
   yeni: ['nokta', 'Yeni'],

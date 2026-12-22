@@ -124,7 +124,7 @@ test('Birlikte yap: adımlar işlemi eksiksiz bitirir', () => {
   for (const [konu, tema] of [[toplama, 'manav'], [cikarma, 'bakkal']])
     for (const s of konu.seviyeler)
       for (let i = 0; i < 100; i++)
-        for (const { adimlar, q, resim } of altAltaGorunum(konu, tema).ornekler(s, rng)) {
+        for (const { adimlar, q, resim } of altAltaGorunum(konu, tema, tema === 'manav' ? '+' : '−').ornekler(s, rng)) {
           let t = 0;
           for (const a of adimlar) {
             assert.ok(Number.isInteger(a.cevap) && a.cevap >= 0, a.soru);

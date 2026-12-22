@@ -1,4 +1,4 @@
-// Gerçek tarayıcıda denetim (Playwright gerekir): node tools/ekran.mjs [resim klasörü] [firin|saat|manav|bakkal]
+// Gerçek tarayıcıda denetim (Playwright gerekir): node tools/ekran.mjs [resim klasörü] [firin|saat|manav|bakkal|pastane]
 // 360 px telefon, tablet ve 1920 px tahtada bütün ekranlar; ölçüler, uçak modu ve güncelleme.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -59,7 +59,7 @@ async function bak(s, etiket, ad) {
       if (parseFloat(getComputedStyle(e).fontSize) < 18) c.push(`küçük yazı: ${e.textContent.trim()}`);
       if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') c.push(`taşan yazı: ${e.textContent.trim()}`);
     }
-    for (const t of document.querySelectorAll('.saat text, .nesne text')) {
+    for (const t of document.querySelectorAll('.saat text, .nesne text, .cengel text')) {
       const boy = parseFloat(getComputedStyle(t).fontSize) * t.getScreenCTM().a;
       if (boy < 18) c.push(`çizimde küçük yazı ${boy.toFixed(1)}: ${t.textContent}`);
     }
@@ -127,7 +127,7 @@ async function akis([etiket, secenek]) {
   await bak(s, etiket, '12-tablo');
   await s.goBack();
   await git(s, 'firin/4/kendin');
-  assert.equal(await s.locator('.kilitli').count(), 2, 'kilitli seviyeye adresle girilmez');
+  assert.equal(await s.locator('.kilitli').count(), 6, 'kilitli seviyeye adresle girilmez');
 
   await baglam.close();
 }
@@ -280,26 +280,42 @@ async function saatSeviyesi([etiket, secenek], n) {
   await baglam.close();
 }
 
-// Manav ve Bakkal: işlem, tablonun erişilebilir adından okunur.
+// Manav, Bakkal, Pastane ve Fırın 5-8. Alt alta işlem, tablonun erişilebilir adından okunur.
 const islemOku = async (s) => {
   const ad = await s.locator('.altalta').getAttribute('aria-label');
   const n = ad.match(/\d+/g).map(Number);
-  return ad.includes('+') ? n.reduce((a, b) => a + b, 0) : n[0] - n[1];
+  return ad.includes('+') ? n.reduce((a, b) => a + b, 0) : ad.includes('×') ? n[0] * n[1] : n[0] - n[1];
 };
+/** Ekrandaki soruyu görünenden çözüp yazar. yanlis: bilerek yanlış cevap. */
+async function islemCoz(s, yanlis = false) {
+  if (await s.locator('.altalta').count()) {
+    const c = await islemOku(s);
+    if (await s.locator('[data-n=b0]').count()) await s.locator('[data-n=s0]').click();
+    return sagdanYaz(s, yanlis ? (c === 11 ? 22 : 11) : c);
+  }
+  const metin = await s.locator('.soru').innerText();
+  const [a, b] = metin.match(/\d+/g).map(Number);
+  if (metin.includes('×')) return yaz(s, a * b + (yanlis ? 1 : 0));
+  await yaz(s, Math.floor(a / b) + (yanlis ? 1 : 0));
+  if (await s.locator('.alanlar').count()) await yaz(s, a % b);
+}
 const sagdanYaz = (s, n) => yaz(s, [...String(n)].reverse().join(''));
 
-async function altAltaSeviyesi([etiket, secenek], yer, n) {
+async function dukkanSeviyesi([etiket, secenek], yer, n) {
   const { baglam, s } = await sayfaAc(secenek);
   await s.addInitScript(() => { const eski = window.setTimeout; window.setTimeout = (f, ms) => eski(f, Math.min(ms ?? 0, 150)); });
   await git(s, '');
-  await s.evaluate(() => { localStorage['hesap-mahallesi'] = JSON.stringify({ surum: 1, bilgi: {}, seviye: { toplama: { acik: 5 }, cikarma: { acik: 5 } } }); });
+  await s.evaluate(() => { localStorage['hesap-mahallesi'] = JSON.stringify({ surum: 1, bilgi: {}, seviye: { toplama: { acik: 5 }, cikarma: { acik: 5 }, carpma: { acik: 8 }, bolme: { acik: 5 } } }); });
   await s.reload();
   const cek = (ad) => bak(s, etiket, `${yer}-${n}-${ad}`);
   if (n === 1) { await s.locator(`.dukkan[href="#/${yer}"]`).click(); await cek('dukkan'); }
   await git(s, `${yer}/${n}/gor`);
   for (let i = 1; ; i++) {
     await cek(`gor-${i}`);
-    if (await s.locator('[data-a=bekle]').count()) { await s.locator('[data-a=bekle]').click(); await cek(`gor-${i}-oldu`); }
+    if (await s.locator('[data-a=bekle]').count()) {
+      while (await s.locator('[data-a=bekle]').count()) await s.locator('[data-a=bekle]').click();
+      await cek(`gor-${i}-oldu`);
+    }
     if (!(await s.locator('button.ana').count())) break;
     await s.locator('button.ana').click();
   }
@@ -313,27 +329,52 @@ async function altAltaSeviyesi([etiket, secenek], yer, n) {
   }
   await git(s, `${yer}/${n}/kendin`);
   await cek('soru');
-  // Üst kutuya yaz, sil, birlikleri atla: uyarı gelmeli ve soru sayılmamalı.
-  await s.locator('[data-n=n1]').click();
-  await s.locator('[data-a=tus][data-n="1"]').click();
-  await s.locator('[data-n=s1]').click();
-  await yaz(s, 5);
-  assert.match(await s.locator('.mesaj').innerText(), /Birlik kutusu boş/);
-  await s.locator('[data-n=s1]').click();
-  await s.locator('[data-n=sil]').click();
-  await s.locator('[data-n=s0]').click();
-  const ilk = await islemOku(s);
-  await sagdanYaz(s, ilk === 11 ? 22 : 11);
+  if (await s.locator('[data-a=dagit]').count()) {
+    for (let i = 0; i < 6; i++) await s.locator('[data-a=dagit]').click();
+    await cek('dagitilmis');
+  }
+  if (await s.locator('[data-n=n1]').count()) {
+    // Üst kutuya yaz, sil, birlikleri atla: uyarı gelmeli ve soru sayılmamalı.
+    await s.locator('[data-n=n1]').click();
+    await s.locator('[data-a=tus][data-n="1"]').click();
+    await s.locator('[data-n=s1]').click();
+    await yaz(s, 5);
+    assert.match(await s.locator('.mesaj').innerText(), /Birlik kutusu boş/);
+    await s.locator('[data-n=s1]').click();
+    await s.locator('[data-n=sil]').click();
+    await s.locator('[data-n=s0]').click();
+  }
+  await islemCoz(s, true);
   await cek('yanlis');
   await s.locator('[data-a=anladim]').click();
   await s.locator('[data-a=ipucu]').click();
   await cek('ipucu');
   if (etiket !== 'telefon') { await baglam.close(); return; }
   while (!(await s.locator('.puan').count())) {
-    await sagdanYaz(s, await islemOku(s));
+    await islemCoz(s);
     await s.locator('.mesaj.iyi').waitFor({ state: 'detached' });
   }
   assert.match(await s.locator('.puan').innerText(), /^8 \/ 10/);
+  await baglam.close();
+}
+
+// Pastane'nin 2. seviyesi Fırın'a bağlıdır.
+async function pastaneKilidi([etiket, secenek]) {
+  const { baglam, s } = await sayfaAc(secenek);
+  const kur = async (carpma) => {
+    await git(s, '');
+    await s.evaluate((acik) => { localStorage['hesap-mahallesi'] = JSON.stringify({ surum: 1, bilgi: {}, seviye: { bolme: { acik: 2 }, carpma: { acik } } }); }, carpma);
+    await s.reload();
+  };
+  await kur(1);
+  await git(s, 'pastane/2/kendin');
+  assert.equal(await s.locator('.kilitli').count(), 4);
+  await s.locator('.kilitli').first().click();
+  await bak(s, etiket, 'pastane-kilit');
+  await kur(2);
+  await git(s, 'pastane/2');
+  assert.match(await s.locator('#uygulama').innerText(), /bölenler: 2, 5 ve 10/);
+  await bak(s, etiket, 'pastane-bolenler');
   await baglam.close();
 }
 
@@ -391,10 +432,10 @@ async function ucakModu() {
 // En çok 8 sayfa aynı anda açık durur.
 const yalniz = process.argv[3];
 const isler = Object.entries({
-  firin: [klavye, ucakModu, ...BOYLAR.flatMap((b) => [() => akis(b), () => cizimler(b)])],
+  firin: [klavye, ucakModu, ...BOYLAR.flatMap((b) => [() => akis(b), () => cizimler(b), ...[5, 6, 7, 8].map((n) => () => dukkanSeviyesi(b, 'firin', n))])],
   saat: BOYLAR.flatMap((b) => [() => saatGenel(b), ...[1, 2, 3, 4, 5, 6].map((n) => () => saatSeviyesi(b, n))]),
-  ...Object.fromEntries(['manav', 'bakkal'].map((y) => [y, BOYLAR.flatMap((b) => [1, 2, 3, 4, 5].map((n) => () => altAltaSeviyesi(b, y, n)))])),
-}).filter(([ad]) => !yalniz || ad === yalniz).flatMap(([, x]) => x);
+  ...Object.fromEntries(['manav', 'bakkal', 'pastane'].map((y) => [y, BOYLAR.flatMap((b) => [1, 2, 3, 4, 5].map((n) => () => dukkanSeviyesi(b, y, n)))])),
+}).map(([ad, x]) => [ad, ad === 'pastane' ? [...x, ...BOYLAR.map((b) => () => pastaneKilidi(b))] : x]).filter(([ad]) => !yalniz || ad === yalniz).flatMap(([, x]) => x);
 await Promise.all(Array.from({ length: 8 }, async () => { while (isler.length) await isler.shift()(); }));
 await tarayici.close();
 sunucu.close();

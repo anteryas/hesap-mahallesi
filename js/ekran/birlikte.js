@@ -2,7 +2,7 @@ import { adimIsaretle } from '../motor/ilerleme.js';
 import { cevabiYaz, cevapKutusu, duyur, kedi, simge, tuslar, tusla, ust } from './ortak.js';
 
 export function birlikte(kok, { depo, rng }, yer, s) {
-  const liste = yer.gorunum.ornekler(s, rng);
+  const liste = yer.gorunum.ornekler({ ...s, bilgiler: yer.konu.acikBilgiler?.(depo.kayit, s) ?? s.bilgiler }, rng);
   let o = 0, i = 0, yazi = '', mesaj = '', hal = '';
 
   const ciz = () => {

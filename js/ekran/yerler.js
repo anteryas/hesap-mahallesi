@@ -2,8 +2,10 @@
 import { carpma } from '../konular/carpma.js';
 import { toplama } from '../konular/toplama.js';
 import { cikarma } from '../konular/cikarma.js';
+import { bolme } from '../konular/bolme.js';
 import { saat } from '../konular/saat.js';
 import { altAltaGorunum } from './alt-alta.js';
+import * as bolmeEkran from './bolme-ekran.js';
 import * as carpmaEkran from './carpma-ekran.js';
 import * as saatEkran from './saat-ekran.js';
 
@@ -19,11 +21,15 @@ export const YERLER = [
     ek: { yol: 'oyna', ad: 'Saatle oyna', ac: saatEkran.oyna },
   },
   {
-    yol: 'manav', ad: 'Manav', baslik: 'Manav: toplama', don: 'Manava dön', resim: 'manav', konu: toplama, gorunum: altAltaGorunum(toplama, 'manav'),
+    yol: 'manav', ad: 'Manav', baslik: 'Manav: toplama', don: 'Manava dön', resim: 'manav', konu: toplama, gorunum: altAltaGorunum(toplama, 'manav', '+'),
     ozet: (q) => `${q.metin} = ${q.cevap}`,
   },
   {
-    yol: 'bakkal', ad: 'Bakkal', baslik: 'Bakkal: çıkarma', don: 'Bakkala dön', resim: 'bakkal', konu: cikarma, gorunum: altAltaGorunum(cikarma, 'bakkal'),
+    yol: 'bakkal', ad: 'Bakkal', baslik: 'Bakkal: çıkarma', don: 'Bakkala dön', resim: 'bakkal', konu: cikarma, gorunum: altAltaGorunum(cikarma, 'bakkal', '−'),
     ozet: (q) => `${q.metin} = ${q.cevap}`,
+  },
+  {
+    yol: 'pastane', ad: 'Pastane', baslik: 'Pastane: bölme', don: 'Pastaneye dön', resim: 'pastane', konu: bolme, gorunum: bolmeEkran,
+    ozet: (q) => `${q.metin} = ${q.sonuc}`,
   },
 ];

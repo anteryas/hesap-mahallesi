@@ -16,7 +16,7 @@
 - [x] Mahalle ana ekranı. Fırın açık, diğer dükkânlar ve Meydan "Yakında".
 - [x] Fırın 1-4. seviyeler: Gör, Birlikte yap, Kendin yap ve çarpım tablosu
 - [x] Sınırların MEB sayfasından doğrulanması
-- [ ] Netlify'a ilk yayın: ertelendi, Netlify kredisi yok (22 Aralık 2026). Gerçek telefonda deneme de yayını bekliyor.
+- [x] İlk yayın: Netlify kredisi olmadığı için GitHub Pages'te yapıldı (23 Aralık 2026)
 
 Kabul şartları:
 
@@ -95,7 +95,7 @@ Bu aşamada verilen kararlar:
 - [x] Süsler: Meydan'ı bitirilen her gün için bir süs
 - [x] Sesler: doğru cevapta kısa tını, "Sesli oku" düğmesi, ana ekrandan kapatma
 - [x] Gece teması (bu aşamaya eklendi)
-- [ ] Gerçek telefonda Türkçe ses ve tını denenecek (yayından sonra)
+- [x] Gerçek telefonda Türkçe ses denendi (Android, 23 Aralık 2026)
 
 Kabul şartları: 10.000'den çok Meydan sorusu `npm test` ile; ekranlar 360, 820 ve 1920 px'te gündüz ve gece `npm run ekran` ile denendi. Denetim artık yazı-zemin karşıtlığını da ölçer (WCAG AA).
 
@@ -146,9 +146,18 @@ Kararlar:
 - Yeni görsel üretilmedi. Hazır resimlerde tenteler açık çizili olduğu için "açılma" yerine soluktan renkliye geçilir. Tabela, bayrak ve kadran ışığı SVG/CSS, çiçek hazır saksı resmidir (`js/ekran/canli.js`).
 - Büyüğün elle açtığı seviyeler de dükkânı canlandırır.
 
-## Sıradaki: yayın
+## 23 Aralık 2026: Yayın (GitHub Pages)
 
-Tasarımdaki altı aşama bitti. Geriye Netlify yayını (kredi bekliyor) ve gerçek cihaz denemeleri kaldı.
+- [x] Site yayında: https://anteryas.github.io/hesap-mahallesi/ (`main` dalı, kök klasör)
+- [x] Yayındaki dosyalar depodakiyle karşılaştırıldı, aynı; bağlantı kesikken çalıştı
+- [x] Android telefonda ana ekrana eklendi; uçak modunda açıldı, "Sesli oku" Türkçe okudu (kullanıcı denedi)
+- [ ] iPhone, gerçek yazıcı, akıllı tahta ve telefonda yedek indirme denenmedi
+
+Notlar:
+
+- `main` dalına giren her değişiklik birkaç dakikada kendiliğinden yayına çıkar.
+- GitHub Pages `netlify.toml` dosyasını okumaz: oradaki güvenlik başlıkları uygulanmaz, `docs/` gibi klasörler de adresten açılabilir. Depo zaten herkese açıktır.
+- Netlify yayını isteğe bağlı kaldı.
 
 ## Açık kararlar
 

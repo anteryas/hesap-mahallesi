@@ -2,6 +2,8 @@
 
 3. sınıf çocukları için ücretsiz, Türkçe, internetsiz çalışan matematik uygulaması: toplama, çıkarma, çarpma, bölme ve saat okuma.
 
+**Uygulama:** https://anteryas.github.io/hesap-mahallesi/
+
 - Tasarım: `docs/TASARIM.md`
 - İlerleme: `docs/ILERLEME.md`
 - Code'a ilk mesaj: `BASLAT.md`
